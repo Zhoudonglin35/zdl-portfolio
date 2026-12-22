@@ -182,6 +182,7 @@
     prev.onclick=()=>showSlide(index-1);next.onclick=()=>showSlide(index+1);close.onclick=()=>viewer.close();
     viewer.addEventListener('click',e=>{if(e.target===viewer||e.target===stage)viewer.close();});
     viewer.addEventListener('keydown',e=>{
+      if (e.key==='Tab') viewer.classList.add('keyboard-nav');
       if (e.key==='Escape') { e.preventDefault(); viewer.close(); return; }
       const dx=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
       if(dx&&group.length>1){e.preventDefault();showSlide(index+dx);}
@@ -195,7 +196,7 @@
       galleries.forEach(g=>g.schedule());
     });
   }
-  function open(item) {
+  function open(item, keyboard) {
     if(!viewer)makeViewer();
     const collection=item.closest('gallery-slideshow,gallery-grid');
     // A gallery wraps at its own first and last photographs.
@@ -203,6 +204,7 @@
     group=$$('media-item',section).filter(other=>isZoomable(other) && (collection || !other.closest('gallery-slideshow,gallery-grid')));
     if(!group.includes(item))group=[item];
     opener=item;restoreOverflow=document.documentElement.style.overflow;
+    viewer.classList.toggle('keyboard-nav', keyboard);
     viewer.showModal();document.documentElement.style.overflow='hidden';showSlide(group.indexOf(item));
     close.focus({preventScroll:true});galleries.forEach(g=>g.schedule());
   }
@@ -215,8 +217,8 @@
     item.tabIndex=0;item.setAttribute('role',link?'link':'button');
     if(!link)item.setAttribute('aria-haspopup','dialog');
     if(!item.hasAttribute('aria-label'))item.setAttribute('aria-label',mediaOf(item)?.alt||mediaOf(item)?.getAttribute('aria-label')||'查看作品');
-    const activate=()=>{if(link){location.href=link;}else{open(item);}};
-    item.addEventListener('click',e=>{if(!e.target.closest('a,button,video[controls]')) activate();});
+    const activate=(keyboard=true)=>{if(link){location.href=link;}else{open(item, keyboard);}};
+    item.addEventListener('click',e=>{if(!e.target.closest('a,button,video[controls]')) activate(e.detail===0);});
     item.addEventListener('keydown',e=>{if(e.target===item&&(e.key==='Enter'||e.key===' ')){e.preventDefault();activate();}});
   }
 })();

@@ -159,6 +159,7 @@
       const gallery = item.closest('gallery-slideshow');
       items = reader ? all : gallery ? [...gallery.querySelectorAll('.ani-art')] : [item];
       show(items.indexOf(item));
+      dialog.classList.toggle('keyboard-nav', e.detail === 0);
       dialog.showModal();
       syncClips();
       close.focus({preventScroll:true});
@@ -168,6 +169,7 @@
   prev.onclick = () => show(index-1);
   next.onclick = () => show(index+1);
   dialog.addEventListener('keydown', e => {
+    if (e.key === 'Tab') dialog.classList.add('keyboard-nav');
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     switch (e.key) {
       case 'ArrowLeft': show(index-1); break;

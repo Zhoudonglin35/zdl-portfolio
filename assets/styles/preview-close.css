@@ -45,7 +45,8 @@ dialog button[data-action="close"] path {
   stroke-linecap: butt;
   vector-effect: non-scaling-stroke;
 }
-dialog button[data-action="close"]:focus-visible svg { background: #ddd; }
+/* A modal can auto-focus its first control even after a pointer click. */
+dialog.keyboard-nav button[data-action="close"]:focus-visible svg { background: #ddd; }
 dialog button[data-action="close"]:active { opacity: .7; }
 
 @media (forced-colors: active) {
