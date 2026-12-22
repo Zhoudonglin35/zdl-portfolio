@@ -1,0 +1,133 @@
+/* Zhou Donglin Portfolio
+   Shared layout and type settings. The site runs without a font service. */
+:root {
+  --sans: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --serif: Georgia, "Times New Roman", "Songti SC", serif;
+  --paper: #191919;
+  --ink: #fff;
+  --muted: rgb(255 255 255 / .4);
+  --pad: 1rem;
+  --viewport-height: 100vh;
+  --viewport-height: 100svh;
+  font-size: 1.44vh;
+  font-size: 1.44svh;
+  background: var(--paper);
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font: 400 1.1rem/1.1 var(--sans);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+.content { display: flex; flex-direction: column; min-height: var(--viewport-height); }
+.pages { flex: 1 0 auto; width: 100%; }
+.page { position: relative; width: 100%; display: flex; }
+.page > a[id] { position: absolute; top: 0; }
+.page-layout { display: flex; flex: 1; width: 0; }
+.page-content { width: 100%; padding: var(--pad); display: flex; align-items: flex-start; }
+bodycopy { display: block; position: relative; width: 100%; min-width: 0; overflow-wrap: break-word; }
+bodycopy a { color: inherit; text-decoration: none; }
+bodycopy a:active, media-item.zoomable > :is(img, video):active { opacity: .7; }
+:focus-visible { outline: 2px solid #b599ff; outline-offset: 3px; }
+bodycopy hr { border: 0; height: 1px; margin: 1rem 0; background: var(--muted); }
+h1, h2 { margin: 0; }
+h1 { font-size: 6rem; font-weight: 375; line-height: .9; letter-spacing: -.05em; color: rgb(255 255 255 / .85); }
+h2 { font-size: 1.8rem; font-weight: 400; line-height: 1.2; }
+.page[page-url="big-title"] { min-height: calc(var(--viewport-height) - var(--header-height, 0px)); }
+.page[page-url="big-title"] .page-content { align-items: flex-end; padding: 0 calc(2.5 * var(--pad)) var(--pad) var(--pad); }
+.page[page-url="pandora"] .page-content,
+.page[page-url^="project-"] .page-content,
+.page[page-url="about"] .page-content { padding: calc(1.5 * var(--pad)); }
+.page[page-url="footer"] .page-content { padding-top: calc(6 * var(--pad)); }
+
+column-set {
+  display: grid; position: relative; width: 100%; min-width: 0;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  --gutter: 1rem; gap: var(--gutter);
+}
+column-set[gutter="2rem"] { --gutter: 2rem; }
+column-set + column-set { margin-block-start: var(--gutter); }
+column-unit { display: block; position: relative; min-width: 0; grid-column: span var(--span, 12); }
+column-unit[span="1"] { --span: 1; }
+column-unit[span="2"] { --span: 2; }
+column-unit[span="3"] { --span: 3; }
+column-unit[span="4"] { --span: 4; }
+column-unit[span="5"] { --span: 5; }
+column-unit[span="6"] { --span: 6; }
+column-unit[span="7"] { --span: 7; }
+column-unit[span="8"] { --span: 8; }
+column-unit[span="9"] { --span: 9; }
+column-unit[span="10"] { --span: 10; }
+column-unit[span="11"] { --span: 11; }
+column-set:not(:has(> column-unit[span])) { grid-auto-columns: minmax(0,1fr); grid-auto-flow: column; grid-template-columns: none; }
+column-set:not(:has(> column-unit[span])) > column-unit { grid-column: auto; }
+[uses="fit-text"] { display: inline-block; position: relative; transform-origin: left top; white-space: nowrap; }
+column-unit:has(> [uses="fit-text"]) { container-type: inline-size; }
+h1[uses="fit-text"] { font-size: 14.211cqw; }
+
+media-item { display: inline-flex; flex-direction: column; align-items: stretch; width: 100%; max-width: 100%; vertical-align: top; }
+media-item[hidden] { display: none !important; }
+media-item img, media-item video { display: block; width: 100%; height: auto; max-width: 100%; }
+media-item.zoomable { cursor: zoom-in; }
+media-item[href] { cursor: pointer; }
+gallery-slideshow { display: block; position: relative; max-width: 100%; }
+gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pad); }
+.caption { font: 350 1.2rem/1.1 var(--serif); color: var(--muted); margin: .5em 0 0; }
+gallery-grid .caption { margin-bottom: 2em; }
+text-icon { display: inline-block; height: 1.2em; width: 1.2em; margin-block: -1em -.25em; vertical-align: baseline; background: currentColor; }
+text-icon[icon="pushpin"] { clip-path: polygon(48% 6%,91% 30%,84% 42%,77% 40%,61% 61%,63% 73%,58% 77%,43% 67%,13% 93%,7% 90%,34% 59%,21% 53%,25% 47%,40% 45%,51% 22%,43% 18%); }
+text-icon[icon="upwards-arrow"] { clip-path: polygon(47% 87%,47% 28%,27% 52%,21% 47%,50% 15%,79% 47%,73% 52%,54% 28%,54% 87%); }
+
+:is(.style-4,.style-5,.style-6,.style-7,.style-8,.style-10,.style-11,.style-12,.style-13,.style-14,.style-15,.style-16,.asa,.project-project) { display: block; }
+.style-4 { display: inline-block; }
+.style-4,.style-8,.style-10,.project-project { font-size: 2rem; }
+.style-5,.style-7 { color: rgb(255 255 255 / .8); }
+.style-5,.style-8 { line-height: 1.4; }
+.style-6,.style-8,.style-15,.asa { font-weight: 500; }
+.style-7,.style-11 { line-height: 1.2; }
+.style-12,.style-13,.style-14 { line-height: 1.3; }
+.asa { color: #b599ff; }
+
+/* On narrow or portrait screens the original stacks columns except the footer.
+   Narrow portrait phones reach the upper limit of the type-size formula. */
+@media (orientation: portrait) {
+  :root { font-size: min(3.136vw, calc(.576vw + 1.44vh)); font-size: min(3.136vw, calc(.576vw + 1.44svh)); --pad: .5rem; }
+  column-set { --gutter: var(--pad); }
+  column-set[gutter="2rem"],column-set[mobile-gutter="2rem"] { --gutter: 1rem; }
+  column-set[mobile-gutter="4rem"] { --gutter: 2rem; }
+  column-set:not([mobile-stack="false"]) { display: flex; flex-direction: column; }
+  column-set:not([mobile-stack="false"]) > column-unit { width: 100%; }
+  column-set:not([mobile-hide-empty="false"]) > column-unit.is-empty { display: none; }
+}
+
+/* Optical alignment for the system-font version of the masthead. */
+[page-url="top-nav-(desktop)"] { letter-spacing: -.014em; }
+[page-url="top-nav-(desktop)"] h2 { letter-spacing: -.012em; }
+[page-url="top-nav-(desktop)"] text-icon { width: 1em; height: 1em; }
+h1[uses="fit-text"] { font-weight: 400; top: calc(-.048em - .25rem); }
+
+/* Pandora uses the Cargo columns and gallery controls. Each image opens independently. */
+.ani-case h1.style-8 { color: inherit; letter-spacing: normal; }
+.ani-case .style-14 { text-wrap: pretty; }
+.ani-divider { display: block; width: min(100%, 19em); margin: .5em 0; border-top: 1px dashed currentColor; }
+.ani-interview {
+  display: flex; align-items: center; width: fit-content; min-height: 44px; margin-top: .9em;
+  color: inherit; font: 400 max(14px,1.1rem)/1.3 var(--sans); text-decoration: none;
+}
+.ani-interview:is(:hover,:focus-visible) { text-decoration: underline; text-underline-offset: .28em; }
+.ani-art,.ani-art img { display: block; width: 100%; height: auto; }
+.ani-art { position: relative; aspect-ratio: 16 / 9; cursor: zoom-in; }
+.ani-case gallery-grid { align-items: start; }
+.ani-case gallery-grid > * { min-width: 0; }
+.ani-case media-item { display: block; }
+@media (orientation: portrait) {
+  .ani-case gallery-grid { grid-template-columns: 1fr; }
+}
+.ani-art img.ani-screen,.ani-canvas img.ani-screen {
+  position: absolute; left: 58.875%; top: 6.6666667%; width: 22.25%; height: 86.6666667%;
+  object-fit: cover; border-radius: 14.60674% / 6.6666667%; pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ani-art img.ani-screen,.ani-canvas img.ani-screen { display: none; }
+}

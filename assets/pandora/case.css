@@ -1,0 +1,42 @@
+/* Use the same editorial proportions as the other product studies. */
+.ani-case gallery-grid.ani-index {
+  --space-x: clamp(12px, 1vw, 24px);
+  --space-y: clamp(16px, 1.3vw, 32px);
+  --note-size: clamp(14px, 1.15vw, 23px);
+  --note-gap: clamp(6px, .55vw, 12px);
+  --note-height: calc(var(--note-size) * 1.25);
+  --lead: calc(50% + (var(--note-height) + var(--note-gap) + var(--space-y)) / 1.125 - var(--space-x));
+  grid-template-columns: var(--lead) repeat(2,minmax(0,1fr));
+  gap: var(--space-y) var(--space-x);
+  grid-template-rows: min-content min-content;
+  align-items: start;
+}
+.ani-index > gallery-slideshow:first-child { grid-column: 1; grid-row: 1 / 3; }
+.ani-index .ani-note {
+  font: 400 var(--note-size)/var(--note-height) var(--serif);
+  color: #aaa9a6;
+  margin: var(--note-gap) 0 0;
+  text-wrap: pretty;
+}
+.ani-index .ani-context {
+  display: block;
+  color: #a3a3a1;
+  font: 400 clamp(13px, 1vw, 20px)/1.55 var(--sans);
+  margin-top: .24em;
+}
+.ani-index .ani-art { -webkit-user-drag: none; }
+.ani-index gallery-slideshow { scroll-margin-block: 2rem; }
+.ani-case .ani-index media-item { align-self: start; }
+@media (max-width: 940px), (orientation: portrait) {
+  .ani-case gallery-grid.ani-index {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    --space-x: clamp(10px, 2vw, 18px);
+    --space-y: clamp(16px, 3vw, 32px);
+    --note-size: clamp(14px, 2vw, 18px);
+  }
+  .ani-index > gallery-slideshow:first-child { grid-area: auto / 1 / auto / -1; }
+}
+@media (max-width: 355px) {
+  .ani-case gallery-grid.ani-index { grid-template-columns: minmax(0,1fr); }
+}

@@ -1,0 +1,23 @@
+/* Match the exported 1600 x 900 composition at each responsive width. */
+.ani-eye-panel {
+  position: absolute; inset: 0; display: block; pointer-events: none;
+  opacity: 0; isolation: isolate; overflow: hidden;
+}
+.ani-eye-panel img.ani-base {
+  position: absolute; inset: 0; display: block; width: 100%; height: 100%;
+}
+.ani-eye-panel video.ani-eyes {
+  position: absolute; display: block; left: 22.9661026%; top: 25.0734456%; width: 54.0677948%; height: 60.0753309%;
+  object-fit: contain; mix-blend-mode: screen;
+}
+.ani-art img.ani-screen, .ani-canvas img.ani-screen, .board img.screen {
+  position: absolute; left: 58.3965054%; top: 4.8028666%; width: 23.2069893%; height: 90.3942668%;
+  border-radius: 14.6067410% / 6.6666663%;
+  object-fit: cover; pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ani-eye-panel.playing {opacity: 1;}
+}
+@media (prefers-reduced-motion: reduce) {
+  .ani-art img.ani-screen, .ani-canvas img.ani-screen, .board img.screen { display: none; }
+}

@@ -1,0 +1,78 @@
+/* An independent top layer keeps the reading column and its scroll offset intact. */
+html.ani-on, .ani-on #reader:fullscreen { overflow: hidden; }
+.ani-deck {
+  --inset: clamp(12px, 1.55vw, 32px);
+  --button: clamp(44px, 3vw, 56px);
+  position: fixed; inset: 0; border: none; padding: 0; margin: 0;
+  width: 100%; max-width: none; height: 100%; height: 100dvh; max-height: none;
+  background: transparent; color: white; overflow: hidden; overscroll-behavior: contain;
+}
+.ani-deck::backdrop { background: rgb(0 0 0 / 89%); }
+.ani-stage {
+  display: flex; width: 100%; height: 100%; overflow: hidden;
+  overscroll-behavior: contain; touch-action: pan-y pinch-zoom;
+  cursor: zoom-out; user-select: none; -webkit-user-select: none;
+}
+.ani-canvas {
+  flex: none; margin: auto; position: relative;
+  aspect-ratio: 16 / 9; background: center/cover no-repeat;
+  width: min(calc(100% - 2 * (var(--button) + var(--inset) + 12px)), 168vh, 3200px);
+  width: min(calc(100% - 2 * (var(--button) + var(--inset) + 12px)), 168dvh, 3200px);
+  cursor: zoom-in; -webkit-tap-highlight-color: transparent;
+}
+.ani-canvas > img { width: 100%; height: 100%; display: block; -webkit-user-drag: none; }
+.ani-stage.is-large { overflow: auto; scrollbar-width: none; touch-action: auto; }
+.ani-stage.is-large .ani-canvas { width: min(3200px, max(185vw, 1300px)); cursor: zoom-out; }
+.ani-stage.panning .ani-canvas { cursor: grabbing; }
+.ani-deck button {
+  display: grid; place-items: center; position: absolute; top: 50%; transform: translateY(-50%);
+  width: var(--button); height: var(--button); background: rgb(51 51 51 / 88%);
+  border: none; border-radius: 50%; color: #fff; padding: 0; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.ani-deck button[hidden] { display: none; }
+.ani-deck button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.ani-deck [data-action=prev] { left: max(env(safe-area-inset-left), var(--inset)); }
+.ani-deck [data-action=next], .ani-deck [data-action=close] { right: max(env(safe-area-inset-right), var(--inset)); }
+.ani-deck [data-action=close] { top: max(env(safe-area-inset-top), var(--inset)); transform: none; }
+.ani-deck button svg { width: 50%; height: 50%; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.2; }
+@media (hover: hover) {
+  .ani-deck button:hover { background: #525252; }
+}
+@media (orientation: portrait), (max-width: 960px) {
+  .ani-canvas { width: min(100%, 173vh); width: min(100%, 173dvh); }
+}
+@media (orientation: portrait) {
+  .ani-deck button:not([data-action=close]) { top: auto; transform: none; bottom: max(20px, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ani-deck[open]::backdrop, .ani-deck[open] { animation: ani-reveal .16s ease-out; }
+  @keyframes ani-reveal { from { opacity: 0; } to { opacity: 1; } }
+}
+
+/* Project overview follows the site's other image carousels. */
+.ani-deck.is-gallery, .ani-deck.is-gallery::backdrop { background: #191919; }
+.ani-deck.is-gallery { --inset: clamp(12px, 1.2vw, 26px); }
+.ani-deck.is-gallery button { background: rgb(183 183 183 / 68%); color: #111; }
+.ani-deck.is-gallery button svg { width: 64%; height: 64%; stroke-width: 1.3; }
+@media (hover:hover) { .ani-deck.is-gallery button:hover { background: #ddd; } }
+
+/* Leave close visible. A hidden arrow cannot capture a swipe or a zoom tap. */
+.ani-deck > button:is([data-action=prev],[data-action=next]) {
+  opacity: 0; pointer-events: none;
+}
+.ani-deck.near-edge > button:is([data-action=prev],[data-action=next]),
+.ani-deck > button:is([data-action=prev],[data-action=next]):focus-visible {
+  opacity: 1; pointer-events: auto;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ani-deck > button:is([data-action=prev],[data-action=next]) { transition: opacity .14s ease; }
+}
+
+.ani-stage .ani-canvas > video { display: block; width: 100%; height: 100%; object-fit: contain; cursor: auto; }
+.ani-stage.long-form { overflow-y: auto; scrollbar-width: none; }
+.ani-stage.long-form:not(.is-large) .ani-canvas { width: min(1280px, calc(100% - 2 * (var(--button) + var(--inset) + 12px))); }
+.ani-stage.long-form.is-large .ani-canvas { width: clamp(1280px, 165vw, 2400px); }
+@media (orientation: portrait), (max-width: 960px) {
+  .ani-stage.long-form:not(.is-large) .ani-canvas { width: min(100%, 1280px); }
+}

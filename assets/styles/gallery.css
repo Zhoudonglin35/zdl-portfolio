@@ -1,0 +1,79 @@
+/* Project slides and the full-screen image viewer. */
+gallery-slideshow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  width: 100%;
+  overflow: clip;
+  touch-action: pan-y pinch-zoom;
+  isolation: isolate;
+}
+gallery-slideshow > media-item { grid-area: 1 / 1; align-self: start; min-width: 0; width: 100%; }
+gallery-slideshow > media-item[hidden] { display: none !important; }
+gallery-slideshow img { user-select: none; -webkit-user-drag: none; }
+media-item.zoomable > img, media-item.zoomable > video:not([controls]) { cursor: zoom-in; }
+media-item[href] img { cursor: pointer; }
+media-item[tabindex]:focus-visible, gallery-slideshow:focus-visible { outline: 2px solid currentColor; outline-offset: -2px; }
+.portfolio-gallery-button {
+  all: unset; box-sizing: border-box; position: absolute; z-index: 2; width: 44px; height: 44px;
+  display: grid; place-items: center; border-radius: 50%; cursor: pointer; line-height: 0;
+  top: var(--gallery-button-top, 50%); transform: translateY(-50%);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+}
+.portfolio-gallery-button svg { width: 30px; height: 30px; display: block; }
+.portfolio-gallery-button .disc { fill: rgba(168, 168, 168, .6); }
+.portfolio-gallery-button path { fill: none; stroke: rgba(0,0,0,.9); stroke-width: 1.5; }
+/* One rule for every carousel and lightbox. A touch should reach the artwork
+   even if it lands exactly where an arrow would be on a desktop. */
+.portfolio-gallery-button:is([data-action=prev],[data-action=next]) {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .portfolio-gallery-button { transition: opacity .14s ease; }
+}
+@media (hover: hover) {
+  gallery-slideshow:hover:not(:has(figcaption:hover)) > .portfolio-gallery-button {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+dialog.portfolio-viewer.near-edge > .portfolio-gallery-button:is([data-action=prev],[data-action=next]) {
+  opacity: 1;
+  pointer-events: auto;
+}
+.portfolio-gallery-button:active { opacity: .7; }
+.portfolio-gallery-button:focus-visible { opacity: 1; pointer-events: auto; outline: 2px solid #fff; outline-offset: -5px; }
+.portfolio-gallery-button[data-action=prev] { left: 8px; }
+.portfolio-gallery-button[data-action=next] { right: 8px; }
+dialog.portfolio-viewer {
+  box-sizing: border-box; position: fixed; margin: 0; inset: 0; width: 100%; max-width: none;
+  height: 100%; max-height: none; border: 0; background: #191919; padding: 3rem; color: white;
+  overflow: hidden; overscroll-behavior: contain;
+}
+dialog.portfolio-viewer[open] { display: grid; grid-template: minmax(0,1fr) / minmax(0,1fr); }
+.portfolio-viewer::backdrop { background: #191919; }
+.portfolio-viewer-stage { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: auto; touch-action: pan-y pinch-zoom; }
+.portfolio-viewer-stage > :is(img,video) { flex: 0 0 auto; width: auto; height: auto; max-width: 100%; max-height: 100%; display: block; object-fit: contain; margin: auto; }
+.portfolio-viewer-stage img { cursor: zoom-in; -webkit-user-drag: none; user-select: none; }
+.portfolio-viewer-stage.is-enlarged { display: block; touch-action: pan-x pan-y pinch-zoom; }
+.portfolio-viewer-stage.is-enlarged img { cursor: zoom-out; max-width: none; max-height: none; }
+.portfolio-viewer .portfolio-gallery-button[data-action=prev] { left: 13px; }
+.portfolio-viewer .portfolio-gallery-button[data-action=next] { right: 13px; }
+.portfolio-viewer .portfolio-gallery-button[data-action=close] { right: 13px; top: 13px; transform: none; }
+.portfolio-viewer-caption { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(50rem,85%); box-sizing: border-box; padding: .5rem 1rem; border-radius: .5rem; background: rgba(255,255,255,.85); color: black; white-space: pre-line; font-size: max(14px,1rem); }
+.portfolio-viewer-caption:empty, .portfolio-gallery-button[hidden] { display: none; }
+@media(orientation: portrait) {
+  .portfolio-gallery-button[data-action=prev] { left: 3px; }
+  .portfolio-gallery-button[data-action=next] { right: 3px; }
+  dialog.portfolio-viewer { padding: 10px; }
+  .portfolio-viewer .portfolio-gallery-button[data-action=prev] { left: 18px; }
+  .portfolio-viewer .portfolio-gallery-button[data-action=next] { right: 18px; }
+  .portfolio-viewer .portfolio-gallery-button[data-action=close] { right: 18px; top: 18px; }
+  .portfolio-viewer-caption { bottom: 10px; }
+}
+
+@media (orientation: portrait) {
+  dialog.portfolio-viewer .portfolio-gallery-button:not([data-action=close]) { top:auto; bottom:max(18px, env(safe-area-inset-bottom)); transform:none; }
+  .portfolio-viewer-caption { max-width: calc(100% - 144px); }
+}

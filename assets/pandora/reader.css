@@ -1,0 +1,55 @@
+:root { color-scheme: dark; background: #191919; }
+body { margin: 0; }
+#reader {
+  --edge: clamp(42px, 6.8vh, 104px);
+  --edge: clamp(42px, 6.8svh, 104px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 0;
+  background: #191919;
+  box-sizing: border-box;
+  padding-block: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-bottom));
+}
+.board {
+  position: relative;
+  flex: none;
+  width: min(82%, 148vh, 1600px);
+  width: min(82%, 148svh, 1600px);
+  aspect-ratio: 16 / 9;
+  scroll-margin-block: var(--edge);
+}
+.board[role="button"] { cursor: zoom-in; }
+.board[role="button"]:focus-visible { outline: 3px solid #79baff; outline-offset: -3px; z-index: 1; }
+.board img { display: block; width: 100%; height: auto; }
+#back {
+  position: fixed;
+  z-index: 2;
+  top: max(env(safe-area-inset-top), clamp(14px, 2vw, 40px));
+  left: max(env(safe-area-inset-left), clamp(14px, 2vw, 40px));
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: clamp(36px, 3.2vw, 44px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #fff;
+  background: #303030;
+  touch-action: manipulation;
+}
+#back::after { content: ''; position: absolute; inset: -5px; }
+#back svg { width: 56%; height: auto; }
+#back:focus-visible { outline: 2px solid #79baff; outline-offset: 3px; }
+@media (hover:hover) { #back:hover { background: #484848; } }
+#reader:fullscreen { width: 100%; height: 100%; overflow-y: auto; }
+@media (orientation: portrait) {
+  #reader { --edge: max(64px, calc(52px + env(safe-area-inset-top))); }
+  .board { width: 92%; }
+  #back { position: absolute; left: 4%; top: max(12px, env(safe-area-inset-top)); }
+}
+
+/* Preserve native dimensions for wide slides, videos and long-form artwork. */
+#reader.mixed .board { aspect-ratio: auto; }
+#reader.mixed .board > video { display: block; width: 100%; height: auto; pointer-events: none; }
+#reader.long-form .board { width: min(82%, 1080px); }
+@media (orientation: portrait) { #reader.long-form .board { width: min(92%, 1080px); } }
