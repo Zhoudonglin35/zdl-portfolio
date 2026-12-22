@@ -1,0 +1,56 @@
+/* Both lightboxes use the gallery's 30px disc inside a 44px tap target. */
+dialog:is(.portfolio-viewer, .ani-deck)[open] > button[data-action="close"] {
+  --edge-gap: 13px;
+  position: absolute;
+  z-index: 2;
+  top: max(var(--edge-gap), env(safe-area-inset-top, 0px));
+  right: max(var(--edge-gap), env(safe-area-inset-right, 0px));
+  transform: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 50%;
+  outline: 2px solid transparent;
+  outline-offset: -5px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (orientation: portrait) {
+  dialog:is(.portfolio-viewer, .ani-deck)[open] > button[data-action="close"] {
+    --edge-gap: 18px;
+  }
+}
+
+/* The SVGs have 24 and 36 unit viewBoxes, with the same half-width cross. */
+dialog:is(.portfolio-viewer, .ani-deck) > button[data-action="close"] svg {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgb(168 168 168 / 60%);
+  pointer-events: none;
+}
+dialog button[data-action="close"] .disc { display: none; }
+dialog button[data-action="close"] path {
+  fill: none;
+  stroke: rgb(0 0 0 / 90%);
+  stroke-width: 1.25px;
+  stroke-linecap: butt;
+  vector-effect: non-scaling-stroke;
+}
+dialog button[data-action="close"]:focus-visible svg { background: #ddd; }
+dialog button[data-action="close"]:active { opacity: .7; }
+
+@media (forced-colors: active) {
+  dialog button[data-action="close"] path { stroke: ButtonText; }
+  dialog:is(.portfolio-viewer, .ani-deck)[open] > button[data-action="close"]:focus-visible {
+    outline-color: Highlight;
+  }
+}
