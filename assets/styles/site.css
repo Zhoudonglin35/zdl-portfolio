@@ -71,6 +71,10 @@ media-item[hidden] { display: none !important; }
 media-item img, media-item video { display: block; width: 100%; height: auto; max-width: 100%; }
 media-item.zoomable { cursor: zoom-in; }
 media-item[href] { cursor: pointer; }
+/* Hi Echo cover: follow the 48px frame on the 1280 × 2734 artwork and keep the lower seam flush. */
+[page-url="project-07-hi-echo"] media-item[hash="E3090852294731793393740249828231"] > img {
+  border-radius: 3.75% 3.75% 0 0 / 1.75567% 1.75567% 0 0;
+}
 gallery-slideshow { display: block; position: relative; max-width: 100%; }
 gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--pad); }
 .caption { font: 350 1.2rem/1.1 var(--serif); color: var(--muted); margin: .5em 0 0; }
