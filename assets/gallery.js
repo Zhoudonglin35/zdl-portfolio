@@ -17,25 +17,11 @@
     b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 36 36"><circle class="disc" cx="18" cy="18" r="18"/><path d="'+shape[action]+'"/></svg>';
     return b;
   }
-  // Horizontal swipes change slides. Vertical movement remains native page scrolling.
-  function swipes(node, change, enabled = () => true) {
-    let start, blockClickUntil = 0;
-    node.addEventListener('pointerdown', e => {
-      if (!enabled() || !e.isPrimary || e.button !== 0 || e.target.closest('button, video[controls], a:not(.ani-art)')) return;
-      start = { x:e.clientX, y:e.clientY, id:e.pointerId };
-    });
-    node.addEventListener('pointercancel', () => { start = null; });
-    node.addEventListener('pointerup', e => {
-      if (!start || start.id !== e.pointerId) return;
-      const dx=e.clientX-start.x, dy=e.clientY-start.y; start=null;
-      if (Math.abs(dx)<38 || Math.abs(dx)<Math.abs(dy)*1.4) return;
-      blockClickUntil=performance.now()+400; change(dx < 0 ? 1 : -1);
-    });
-    node.addEventListener('click', e => {
-      if (performance.now()<blockClickUntil) { e.preventDefault(); e.stopImmediatePropagation(); }
-    }, true);
-  }
-
+  // A cached page may still be using the previous header without motion.js.
+  const motion=window.PortfolioMotion || {
+    enabled:()=>false, drag(){}, viewerDrag(){}, open(){}, reset(){}, turn(){},
+    close:panel=>panel.close()
+  };
   $$('gallery-slideshow').forEach(g => {
     const items=$$(':scope > media-item',g);
     if (!items.length) return;
@@ -43,7 +29,6 @@
     g.setAttribute('role','region'); g.setAttribute('aria-roledescription','轮播');
     if (!g.hasAttribute('aria-label')) g.setAttribute('aria-label','项目作品轮播');
     g.tabIndex=0;
-    const controls=[];
     const updateTop=()=>{
       const el=mediaOf(items[active]);
       if (el && el.offsetHeight) g.style.setProperty('--gallery-button-top',(el.offsetTop+el.offsetHeight/2)+'px');
@@ -51,37 +36,78 @@
     function schedule() {
       clearTimeout(timer);
       if (items.length<2 || g.getAttribute('autoplay')==='false' || !inView || hovering || document.hidden ||
-          reduceMotion.matches || document.querySelector('.portfolio-viewer[open]') || g.contains(document.activeElement)) return;
-      const seconds=Number(g.getAttribute('autoplay-delay')) || 3;
-      timer=setTimeout(()=>go(active+1,1),Math.max(.5,seconds)*1000);
+          reduceMotion.matches || document.querySelector('dialog[open]') || g.classList.contains('dragging') || g.contains(document.activeElement)) return;
+      const seconds=Number(g.getAttribute('autoplay-delay')) || 5;
+      timer=setTimeout(()=>go(active+1,1,'auto'),Math.max(.5,seconds)*1000);
     }
-    function go(idx,dir=0,animate=true) {
-      const next=wrap(idx,items.length), old=active;
-      animating.forEach(a=>a.cancel()); animating=[];
+    let neighbor=null, distance=0;
+    function clear() {
+      animating.forEach(a=>a.cancel());
+      animating=[];
+      for(const m of [items[active],neighbor])if(m)m.style.transform='';
+      neighbor=null;distance=0;
+    }
+    function follow(dx,w) {
+      clearTimeout(timer);
+      if(animating.length) {
+        clear();
+        items.forEach((m,i)=>m.hidden=i!==active);
+      }
+      const dir=dx<0?1:-1;
+      const coming=items[wrap(active+dir,items.length)];
+      if(neighbor && neighbor!==coming){neighbor.hidden=true;neighbor.style.transform='';}
+      neighbor=coming;
+      neighbor.hidden=false;
+      distance=Math.max(-w,Math.min(w,dx));
+      items[active].style.transform=motion.shift(distance);
+      neighbor.style.transform=motion.shift(distance+dir*w);
+    }
+    function go(idx,dir=0,animate=true,velocity=0) {
+      const next=wrap(idx,items.length), old=active, before=items[old], after=items[next];
+      const drag=distance, edge=neighbor;
+      const w=animate && (drag || dir) ? g.clientWidth : 0;
+      const first=drag?before.style.transform:'none';
+      const second=drag && edge===after?edge.style.transform:'';
+      clear();
       items.forEach((m,i)=>{m.hidden=i!==next; m.toggleAttribute('inert',i!==next);});
-      active=next; g.dataset.slide=String(next+1);
-      if (animate && old!==next && dir && !reduceMotion.matches) {
-        const before=items[old], after=items[next], duration=1000*((g.hasAttribute('transition-speed') ? Number(g.getAttribute('transition-speed')) : .8));
-        before.hidden=false;
-        const gap=g.getAttribute('gutter')||'0px';
-        const shift=sign=>sign===1?'calc(100% + '+gap+')':'calc(-100% - '+gap+')';
-        const options={duration, easing:'ease-in-out'};
-        const a=before.animate([{transform:'translateX(0)'},{transform:'translateX('+shift(-dir)+')'}],options);
-        const b=after.animate([{transform:'translateX('+shift(dir)+')'},{transform:'translateX(0)'}],options);
-        a.onfinish=()=>{ if(items[active]!==before)before.hidden=true; };
+      active=next;g.dataset.slide=String(next+1);
+      if (animate && motion.enabled() && w && (drag || (old!==next && dir))) {
+        const returning=old===next;
+        const leaving=returning ? edge : before;
+        const incoming=returning ? first : second || motion.shift(dir*w);
+        const outgoing=returning ? motion.shift(-Math.sign(drag)*w) : motion.shift(-dir*w);
+        leaving.hidden=false;
+        const release=returning ? motion.shift(drag-Math.sign(drag)*w) : first;
+        const options={duration:drag ? Math.round(Math.max(145,288-40*Math.abs(velocity)-75*Math.abs(drag)/w))
+           : g.hasAttribute('transition-speed') ? 356 : 448,
+          easing: drag ? motion.ease : 'cubic-bezier(.3,.09,.16,1)'};
+        const auto=animate==='auto';
+        if(auto) {
+          // Only the top slide changes opacity, so there is no dark dip between frames.
+          options.duration=480;
+          options.easing='cubic-bezier(.37,.06,.23,.99)';
+        }
+        options.fill='both';
+        const a=leaving.animate(auto?{opacity:old>next?[1,0]:[1,1]}:{transform:[release,outgoing]},options);
+        const b=after.animate(auto?{opacity:old>next?[1,1]:[0,1]}:{transform:[incoming,'none']},options);
+        a.onfinish=()=>{if(animating[0]===a){leaving.hidden=true;clear();}};
         animating=[a,b];
       }
-      requestAnimationFrame(updateTop); schedule();
+      requestAnimationFrame(updateTop);schedule();
     }
     if (items.length>1) {
       for(const [action,delta,label] of [['prev',-1,'上一张'],['next',1,'下一张']]) {
-        const b=button(action,label); b.addEventListener('click',()=>go(active+delta,delta));
-        g.appendChild(b); controls.push(b);
+        const b=button(action,label); b.addEventListener('click',e=>go(active+delta,delta,!!e.detail));
+        g.appendChild(b);
       }
-      swipes(g,dir=>go(active+dir,dir));
+      motion.drag(g,()=>true,follow,(dir,dx,v)=>{
+        if(distance && dir===Math.sign(distance))dir=0;
+        go(active+dir,dir,true,v);
+      });
+      g.addEventListener('dragstart',e=>{if(!e.target.closest('figcaption'))e.preventDefault();});
       g.addEventListener('keydown',e=>{
         const dx=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
-        if(dx) {e.preventDefault();go(active+dx,dx);}
+        if(dx) {e.preventDefault();go(active+dx,dx,false);}
       });
     }
     const ro=new ResizeObserver(updateTop);
@@ -89,11 +115,15 @@
       const m=mediaOf(it); if(m)ro.observe(m);
       it.setAttribute('aria-label',(m?.alt || '作品')+'（'+(i+1)+' / '+items.length+'）');
     });
-    new IntersectionObserver(([entry])=>{inView=entry.isIntersecting;schedule();}).observe(g);
+    new IntersectionObserver(([entry])=>{
+      inView=entry.intersectionRatio>=.35;schedule();
+    },{threshold:[0,.35]}).observe(g);
     g.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&g.getAttribute('pause-on-hover')==='true'){hovering=true;schedule();}});
     g.addEventListener('pointerleave',()=>{hovering=false;schedule();});
+    document.addEventListener('portfolio-preview',schedule);
+    document.addEventListener('close',schedule,true);
     g.addEventListener('focusin',schedule);g.addEventListener('focusout',()=>setTimeout(schedule));
-    document.addEventListener('visibilitychange',schedule);reduceMotion.addEventListener('change',schedule);
+    document.addEventListener('visibilitychange',schedule);reduceMotion.addEventListener('change',()=>go(active,0,false));
     // A larger preview and its thumbnail carousel share the same selection.
     g.addEventListener('preview-slide', e => {
       const n = items.indexOf(e.target.closest('media-item'));
@@ -125,7 +155,8 @@
   }
 
   let viewer,stage,caption,prev,next,close,group=[],index=0,opener,restoreOverflow='';
-  function showSlide(i) {
+  function showSlide(i, dir=0) {
+    motion.reset(viewer);
     index=wrap(i,group.length);
     const item=group[index], m=mediaOf(item);
     stage.querySelector('video')?.pause(); stage.replaceChildren(); stage.classList.remove('is-enlarged');
@@ -135,6 +166,17 @@
       full.autoplay=true; full.preload='metadata';
     } else {
       full=new Image(); full.alt=m.alt; full.draggable=false;
+      // Render the already decoded picture while its high-resolution copy loads.
+      if(m.naturalWidth && m.currentSrc) {
+        full.style.aspectRatio=m.naturalWidth+' / '+m.naturalHeight;
+        full.style.background='center / contain no-repeat url("'+m.currentSrc+'")';
+        full.style.width='min(100%, '+(stage.clientHeight*m.naturalWidth/m.naturalHeight)+'px)';
+        full.addEventListener('load',()=>{
+          if(!stage.classList.contains('is-enlarged'))full.style.width='';
+          full.style.background='';
+        },{once:true});
+        full.addEventListener('error',()=>{full.src=m.currentSrc;},{once:true});
+      }
       full.src=m.dataset.full || item.dataset.full || m.currentSrc || m.src;
       full.addEventListener('click', e=>{
         const expand=!stage.classList.contains('is-enlarged');
@@ -148,7 +190,7 @@
         stage.scrollTop=fy*full.offsetHeight-stage.clientHeight/2;
       });
     }
-    stage.appendChild(full);
+    stage.appendChild(full);motion.turn(full,dir);
     if(full.tagName==='VIDEO')full.play().catch(()=>{});
     caption.textContent=item.querySelector('figcaption')?.textContent.trim()||'';
     viewer.setAttribute('aria-label',(m.alt || m.getAttribute('aria-label') || '作品预览')+'（'+(index+1)+' / '+group.length+'）');
@@ -172,6 +214,9 @@
     panel.addEventListener('close', hide);
     window.addEventListener('blur', hide);
   }
+  function dismiss(e){
+    motion.close(viewer,mediaOf(group[index]),stage.firstElementChild,e);
+  }
   function makeViewer() {
     viewer=document.createElement('dialog'); viewer.className='portfolio-viewer';
     stage=document.createElement('div');stage.className='portfolio-viewer-stage';
@@ -179,15 +224,16 @@
     prev=button('prev','上一张'); next=button('next','下一张'); close=button('close','关闭预览');
     viewer.append(stage,caption,prev,next,close);document.body.append(viewer);
     bindEdgeNavigation(viewer);
-    prev.onclick=()=>showSlide(index-1);next.onclick=()=>showSlide(index+1);close.onclick=()=>viewer.close();
-    viewer.addEventListener('click',e=>{if(e.target===viewer||e.target===stage)viewer.close();});
+    prev.onclick=e=>showSlide(index-1,e.detail?-1:0);next.onclick=e=>showSlide(index+1,e.detail?1:0);close.onclick=dismiss;
+    viewer.addEventListener('click',e=>{if(e.target===viewer||e.target===stage)dismiss(e);});
     viewer.addEventListener('keydown',e=>{
       if (e.key==='Tab') viewer.classList.add('keyboard-nav');
       if (e.key==='Escape') { e.preventDefault(); viewer.close(); return; }
       const dx=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
       if(dx&&group.length>1){e.preventDefault();showSlide(index+dx);}
     });
-    swipes(stage,dx=>{if(group.length>1)showSlide(index+dx);},()=>!stage.classList.contains('is-enlarged'));
+    motion.viewerDrag(viewer,stage,()=>stage.firstElementChild,
+      ()=>group.length>1 && !stage.classList.contains('is-enlarged'),()=>true,dir=>showSlide(index+dir,dir));
     viewer.addEventListener('close',()=>{
       stage.querySelector('video')?.pause();stage.replaceChildren();group=[];
       document.documentElement.style.overflow=restoreOverflow;
@@ -206,6 +252,7 @@
     opener=item;restoreOverflow=document.documentElement.style.overflow;
     viewer.classList.toggle('keyboard-nav', keyboard);
     viewer.showModal();document.documentElement.style.overflow='hidden';showSlide(group.indexOf(item));
+    motion.open(viewer,mediaOf(item),stage.firstElementChild,keyboard);
     close.focus({preventScroll:true});galleries.forEach(g=>g.schedule());
   }
   for(const item of $$('media-item')) {

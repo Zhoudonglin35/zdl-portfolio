@@ -1,0 +1,63 @@
+/* Preserve the original gap before the detail arrow in the flex link. */
+.ani-interview .detail-tip { white-space: pre; }
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .lead-gallery { transition: transform .32s cubic-bezier(.2,.75,.22,1); }
+  .lead-gallery:hover { transition-duration: .2s; }
+  .lead-gallery.dragging { transition: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* The line boxes are in the HTML, so there is no flash before JS loads. */
+  h1[uses]:not(.has-settled) .title-line {
+    display:inline-block;
+    animation: reveal-line .49s cubic-bezier(.24,.78,.26,1) backwards;
+  }
+  h1[uses]:not(.has-settled) .title-line:nth-of-type(2) { animation-delay:.068s; }
+  h1[uses]:not(.has-settled) .title-line:nth-of-type(3) { animation-delay:.136s; }
+  @keyframes reveal-line {
+    from { transform:translateY(.22em); clip-path:inset(-12% -5% 112% -5%); }
+    to { transform:none; clip-path:inset(-12% -5% -32% -5%); }
+  }
+  :root { --settle: cubic-bezier(.23,1,.32,1); }
+  .ani-interview { position: relative; }
+  .ani-interview:is(:hover,:focus-visible) { text-decoration: none; }
+  .ani-interview::after {
+    content: ''; position: absolute; left: 0; bottom: calc(50% - .92em);
+    height: 1px; width: 100%; background: currentColor;
+    transform: scaleX(0); transform-origin: right;
+    transition: transform .26s var(--settle);
+  }
+  .ani-interview:is(:hover,:focus-visible)::after { transform:scaleX(1); transform-origin:left; }
+  .ani-interview .detail-tip, #back svg, a[rel=top] text-icon,
+  .portfolio-gallery-button svg, .ani-deck button svg {
+    transition: transform .24s var(--settle);
+  }
+
+  .ani-interview:is(:hover,:focus-visible) .detail-tip { transform:translateX(.29em); }
+  @media (hover:hover) and (pointer:fine) {
+    .portfolio-gallery-button:is([data-action=prev],[data-action=next]):hover .disc { fill:rgb(205 205 205 / 86%); }
+    #back:hover svg { transform:translateX(-2px); }
+    a[rel=top]:hover text-icon { transform:translateY(-3px); }
+    dialog button[data-action=close]:hover svg { transform:scale(1.065); }
+    button[data-action=prev]:hover svg { transform:translateX(-2px); }
+    button[data-action=next]:hover svg { transform:translateX(2px); }
+  }
+  :is(dialog, gallery-slideshow) button[data-action]:active svg,
+  #back:active svg { transform:scale(.93); transition-duration:.09s; }
+  dialog.ani-deck[open], dialog.ani-deck[open]::backdrop { animation: none; }
+  dialog.ani-deck.is-gallery, dialog.portfolio-viewer { background:transparent; }
+  dialog.in-flight .portfolio-viewer-stage,
+  dialog.in-flight .ani-stage { overflow:visible; }
+  dialog.in-flight::backdrop, dialog.in-flight > button[data-action=close] {
+    animation: unveil .25s var(--settle) both;
+  }
+  dialog.returning::backdrop, dialog.returning > button[data-action=close] {
+    animation: veil-out .19s cubic-bezier(.38,0,.7,.55) both;
+  }
+  dialog.returning > :is(.portfolio-viewer-caption,button:not([data-action=close])) { visibility:hidden; }
+  @keyframes unveil { from { opacity:0; } to { opacity:1; } }
+  @keyframes veil-out { from { opacity:1; } to { opacity:0; } }
+}
+gallery-slideshow .ani-art, gallery-slideshow img { -webkit-user-drag:none; }
+gallery-slideshow.dragging, gallery-slideshow.dragging *,
+.ani-stage.dragging, .portfolio-viewer-stage.dragging { cursor:grabbing; user-select:none; }
+gallery-slideshow.dragging > button[data-action] { visibility:hidden; }

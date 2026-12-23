@@ -1,6 +1,7 @@
 // One viewer for the editorial grid and the continuous case study.
 (() => {
   'use strict';
+  const motion = window.PortfolioMotion || {viewerDrag(){},open(){},reset(){},turn(){},close:panel=>panel.close()};
   const reader = document.getElementById('reader');
   const article = reader || document.querySelector('.ani-full');
   if (!article || !window.HTMLDialogElement?.prototype.showModal) return;
@@ -80,9 +81,10 @@
     }
   }
   let index, opener, canvas, press, suppress = false;
-  function show(i) {
+  function show(i, direction=0) {
     if (!reader) i = (i+items.length) % items.length;
     if (i < 0 || i >= items.length) return;
+    motion.reset(dialog);
     index = i;
     const item = items[i], image = item.querySelector('img'), movie = item.querySelector(':scope > video');
     const label = movie ? movie.getAttribute('aria-label') : image.alt;
@@ -124,6 +126,7 @@
       }
     }
     stage.replaceChildren(canvas);
+    motion.turn(canvas,direction);
     stage.scrollTo(0,0);
     if (item === home) placeEyes(canvas);
     if (movie) canvas.querySelector('video').play().catch(() => {});
@@ -161,13 +164,21 @@
       show(items.indexOf(item));
       dialog.classList.toggle('keyboard-nav', e.detail === 0);
       dialog.showModal();
+      motion.open(dialog, item.querySelector('img,video'),canvas,e.detail===0);
       syncClips();
       close.focus({preventScroll:true});
     });
   });
-  close.onclick = () => dialog.close();
-  prev.onclick = () => show(index-1);
-  next.onclick = () => show(index+1);
+  function dismiss(e) {
+    motion.close(dialog,items[index].querySelector('img,video'),canvas,e);
+  }
+  close.onclick = dismiss;
+  prev.onclick = e => show(index-1,e.detail?-1:0);
+  next.onclick = e => show(index+1,e.detail?1:0);
+  motion.viewerDrag(dialog,stage,()=>canvas,
+    ()=>items.length>1 && !stage.classList.contains('is-large'),
+    dir=>!reader || (index+dir>=0 && index+dir<items.length),
+    dir=>show(index+dir,dir));
   dialog.addEventListener('keydown', e => {
     if (e.key === 'Tab') dialog.classList.add('keyboard-nav');
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -195,6 +206,7 @@
   stage.addEventListener('pointerdown', e => {
     if (e.target.closest('video[controls]') || e.button || !e.isPrimary) {press=null; return;}
     suppress = false;
+    if(!stage.classList.contains('is-large'))return;
     press = {id:e.pointerId, x:e.clientX, y:e.clientY, left:stage.scrollLeft, top:stage.scrollTop};
   });
   stage.addEventListener('pointermove', e => {
@@ -210,18 +222,13 @@
   });
   stage.addEventListener('pointerup', e => {
     if (!press || e.pointerId !== press.id) return;
-    const dx=e.clientX-press.x, dy=e.clientY-press.y;
     press = null;
     stage.classList.remove('panning');
-    if (!stage.classList.contains('is-large') && Math.abs(dx)>42 && Math.abs(dx)>1.4*Math.abs(dy)) {
-      suppress = true;
-      show(index + (dx<0 ? 1 : -1));
-    }
   });
   stage.addEventListener('pointercancel', () => {press = null; stage.classList.remove('panning');});
   stage.addEventListener('click', e => {
     if (suppress) {suppress = false; return;}
-    if (e.target === stage) dialog.close();
+    if (e.target === stage) dismiss(e);
     else zoom(e.clientX, e.clientY);
   });
 })();
