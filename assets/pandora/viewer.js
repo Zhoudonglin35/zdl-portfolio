@@ -81,7 +81,13 @@
     }
   }
   let index, opener, canvas, press, suppress = false;
+  const navigation = window.SlideCache?.navigation();
+  function turn(delta, direction=0) {
+    if (navigation) navigation.move(items,index,delta,!reader,show,direction);
+    else show(index+delta,direction);
+  }
   function show(i, direction=0) {
+    navigation?.cancel();
     if (!reader) i = (i+items.length) % items.length;
     if (i < 0 || i >= items.length) return;
     motion.reset(dialog);
@@ -127,6 +133,7 @@
     }
     stage.replaceChildren(canvas);
     motion.turn(canvas,direction);
+    window.SlideCache?.preview(items,index,!reader);
     stage.scrollTo(0,0);
     if (item === home) placeEyes(canvas);
     if (movie) canvas.querySelector('video').play().catch(() => {});
@@ -170,21 +177,22 @@
     });
   });
   function dismiss(e) {
+    navigation?.cancel();
     motion.close(dialog,items[index].querySelector('img,video'),canvas,e);
   }
   close.onclick = dismiss;
-  prev.onclick = e => show(index-1,e.detail?-1:0);
-  next.onclick = e => show(index+1,e.detail?1:0);
+  prev.onclick = e => turn(-1,e.detail?-1:0);
+  next.onclick = e => turn(1,e.detail?1:0);
   motion.viewerDrag(dialog,stage,()=>canvas,
     ()=>items.length>1 && !stage.classList.contains('is-large'),
     dir=>!reader || (index+dir>=0 && index+dir<items.length),
-    dir=>show(index+dir,dir));
+    dir=>turn(dir,dir));
   dialog.addEventListener('keydown', e => {
     if (e.key === 'Tab') dialog.classList.add('keyboard-nav');
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     switch (e.key) {
-      case 'ArrowLeft': show(index-1); break;
-      case 'ArrowRight': show(index+1); break;
+      case 'ArrowLeft': turn(-1); break;
+      case 'ArrowRight': turn(1); break;
       case 'Escape': dialog.close(); break;
       case 'z': case 'Z': zoom(); break;
       default: return;
@@ -197,6 +205,7 @@
     placeEyes(home);
     stage.querySelector('.ani-canvas > video')?.pause();
     stage.replaceChildren();
+    navigation?.cancel();window.SlideCache?.clear();
     syncClips();
     document.documentElement.classList.remove('ani-on');
     (reader ? opener : items[index])?.focus({preventScroll:true});

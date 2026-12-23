@@ -38,9 +38,25 @@
       if (items.length<2 || g.getAttribute('autoplay')==='false' || !inView || hovering || document.hidden ||
           reduceMotion.matches || document.querySelector('dialog[open]') || g.classList.contains('dragging') || g.contains(document.activeElement)) return;
       const seconds=Number(g.getAttribute('autoplay-delay')) || 5;
-      timer=setTimeout(()=>go(active+1,1,'auto'),Math.max(.5,seconds)*1000);
+      timer=setTimeout(()=>step(1,'auto'),Math.max(.5,seconds)*1000);
     }
-    let neighbor=null, distance=0;
+    let neighbor=null, distance=0, pending=null;
+    function step(dir, animate, velocity=0) {
+      const next = wrap((pending?.next ?? active)+dir,items.length);
+      const img = items[next].querySelector('img');
+      const watch = window.SlideCache;
+      if (!watch || !img || (img.complete && !watch.waiting(img)) || next===active || distance) {
+        go(next,dir,animate,velocity);
+        return;
+      }
+      // On a cold connection keep the outgoing frame visible. Only the most
+      // recent request may commit if the user taps several times quickly.
+      clearTimeout(timer);
+      const intent = pending = {next};
+      watch.prepare(img,true).then(()=>{
+        if (intent===pending) go(next,dir,animate,velocity);
+      });
+    }
     function clear() {
       animating.forEach(a=>a.cancel());
       animating=[];
@@ -49,12 +65,18 @@
     }
     function follow(dx,w) {
       clearTimeout(timer);
+      pending=null;
       if(animating.length) {
         clear();
         items.forEach((m,i)=>m.hidden=i!==active);
       }
       const dir=dx<0?1:-1;
       const coming=items[wrap(active+dir,items.length)];
+      const img=coming.querySelector('img');
+      if (!distance && img && !img.complete && window.SlideCache) {
+        window.SlideCache.prepare(img,true);
+        return;
+      }
       if(neighbor && neighbor!==coming){neighbor.hidden=true;neighbor.style.transform='';}
       neighbor=coming;
       neighbor.hidden=false;
@@ -63,6 +85,7 @@
       neighbor.style.transform=motion.shift(distance+dir*w);
     }
     function go(idx,dir=0,animate=true,velocity=0) {
+      pending=null;
       const next=wrap(idx,items.length), old=active, before=items[old], after=items[next];
       const drag=distance, edge=neighbor;
       const w=animate && (drag || dir) ? g.clientWidth : 0;
@@ -71,6 +94,7 @@
       clear();
       items.forEach((m,i)=>{m.hidden=i!==next; m.toggleAttribute('inert',i!==next);});
       active=next;g.dataset.slide=String(next+1);
+      if (inView || animate || old!==next) window.SlideCache?.adjacent(g);
       if (animate && motion.enabled() && w && (drag || (old!==next && dir))) {
         const returning=old===next;
         const leaving=returning ? edge : before;
@@ -97,17 +121,17 @@
     }
     if (items.length>1) {
       for(const [action,delta,label] of [['prev',-1,'上一张'],['next',1,'下一张']]) {
-        const b=button(action,label); b.addEventListener('click',e=>go(active+delta,delta,!!e.detail));
+        const b=button(action,label); b.addEventListener('click',e=>step(delta,!!e.detail));
         g.appendChild(b);
       }
       motion.drag(g,()=>true,follow,(dir,dx,v)=>{
         if(distance && dir===Math.sign(distance))dir=0;
-        go(active+dir,dir,true,v);
+        step(dir,true,v);
       });
       g.addEventListener('dragstart',e=>{if(!e.target.closest('figcaption'))e.preventDefault();});
       g.addEventListener('keydown',e=>{
         const dx=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
-        if(dx) {e.preventDefault();go(active+dx,dx,false);}
+        if(dx) {e.preventDefault();step(dx,false);}
       });
     }
     const ro=new ResizeObserver(updateTop);
@@ -155,7 +179,13 @@
   }
 
   let viewer,stage,caption,prev,next,close,group=[],index=0,opener,restoreOverflow='';
+  const navigation=window.SlideCache?.navigation();
+  function turn(delta, direction=0) {
+    if(navigation) navigation.move(group,index,delta,true,showSlide,direction);
+    else showSlide(index+delta,direction);
+  }
   function showSlide(i, dir=0) {
+    navigation?.cancel();
     motion.reset(viewer);
     index=wrap(i,group.length);
     const item=group[index], m=mediaOf(item);
@@ -191,6 +221,7 @@
       });
     }
     stage.appendChild(full);motion.turn(full,dir);
+    window.SlideCache?.preview(group,index,true);
     if(full.tagName==='VIDEO')full.play().catch(()=>{});
     caption.textContent=item.querySelector('figcaption')?.textContent.trim()||'';
     viewer.setAttribute('aria-label',(m.alt || m.getAttribute('aria-label') || '作品预览')+'（'+(index+1)+' / '+group.length+'）');
@@ -215,6 +246,7 @@
     window.addEventListener('blur', hide);
   }
   function dismiss(e){
+    navigation?.cancel();
     motion.close(viewer,mediaOf(group[index]),stage.firstElementChild,e);
   }
   function makeViewer() {
@@ -224,18 +256,19 @@
     prev=button('prev','上一张'); next=button('next','下一张'); close=button('close','关闭预览');
     viewer.append(stage,caption,prev,next,close);document.body.append(viewer);
     bindEdgeNavigation(viewer);
-    prev.onclick=e=>showSlide(index-1,e.detail?-1:0);next.onclick=e=>showSlide(index+1,e.detail?1:0);close.onclick=dismiss;
+    prev.onclick=e=>turn(-1,e.detail?-1:0);next.onclick=e=>turn(1,e.detail?1:0);close.onclick=dismiss;
     viewer.addEventListener('click',e=>{if(e.target===viewer||e.target===stage)dismiss(e);});
     viewer.addEventListener('keydown',e=>{
       if (e.key==='Tab') viewer.classList.add('keyboard-nav');
       if (e.key==='Escape') { e.preventDefault(); viewer.close(); return; }
       const dx=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:0;
-      if(dx&&group.length>1){e.preventDefault();showSlide(index+dx);}
+      if(dx&&group.length>1){e.preventDefault();turn(dx);}
     });
     motion.viewerDrag(viewer,stage,()=>stage.firstElementChild,
-      ()=>group.length>1 && !stage.classList.contains('is-enlarged'),()=>true,dir=>showSlide(index+dir,dir));
+      ()=>group.length>1 && !stage.classList.contains('is-enlarged'),()=>true,dir=>turn(dir,dir));
     viewer.addEventListener('close',()=>{
       stage.querySelector('video')?.pause();stage.replaceChildren();group=[];
+      navigation?.cancel();window.SlideCache?.clear();
       document.documentElement.style.overflow=restoreOverflow;
       const focusBack=opener?.closest('gallery-slideshow') || opener;
       focusBack?.focus({preventScroll:true});
