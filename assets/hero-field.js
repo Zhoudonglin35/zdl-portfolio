@@ -31,7 +31,7 @@
     }
     const reveal=()=>{
       canvas.style.transition=reduced.matches?'none':'opacity .38s ease-out';
-      canvas.style.opacity='.92';
+      canvas.style.opacity='.69';
     };
     function fallback() {
       // Use one modest still on browsers without offscreen drawing.
@@ -60,7 +60,7 @@
       const rect=hero.getBoundingClientRect(), title=heading.getBoundingClientRect();
       const w=rect.width,h=rect.height, free=title.top-rect.top;
       const portrait=w<720 || h>w*.8;
-      const side=Math.floor(portrait?Math.min(w*.98,free):Math.min(w*.493,h*.915));
+      const side=Math.floor(portrait?Math.min(w,free):h);
       if (side<118) {
         if(canvas)canvas.style.display='none';
         worker?.postMessage({pause:true});
@@ -68,25 +68,26 @@
         return;
       }
       if (!canvas) init();
-      const top=portrait?(free-side)/2:-h*.047;
-      const left=(portrait?.50:.744)*w-side/2;
-      const end=Math.min(.85,Math.max(.42,(free+title.height/3-top)/side));
-      // Fade where the second line of the existing heading crosses the dust.
-      const mask=portrait?'none':'linear-gradient(transparent 5%, black 14%, black '+
-        (end-.15)*100+'%, rgba(0,0,0,.22) '+(end+.03)*100+'%,transparent 99%)';
+      const top=portrait?(free-side)/2:0;
+      const left=portrait?(w-side)/2:0;
+      const span=portrait?side:w;
+      // Use more of the available space without increasing the pixel budget.
+      const mask=portrait?'none':'linear-gradient(transparent,black 10%,black 40%,rgba(0,0,0,.55) 68%,transparent 99%)';
       Object.assign(canvas.style,{display:'block',left:left+'px',top:top+'px',
-        width:side+'px',height:side+'px',maskImage:mask,webkitMaskImage:mask});
+        width:span+'px',height:side+'px',maskImage:mask,webkitMaskImage:mask});
       const lite=portrait || (navigator.hardwareConcurrency||4)<4;
-      const width=Math.min(still?500:lite?760:1080,Math.round(side*Math.max(1.22,devicePixelRatio)));
+      const pixels=still?250000:lite?560000:1160000;
+      const density=Math.min(2,Math.max(1.1,devicePixelRatio),Math.sqrt(pixels/(span*side)),2000/span);
+      const width=Math.round(span*density),height=Math.round(side*density);
       const count=still?11000:lite?28000:Math.min(76000,Math.round(69000*side/700));
-      const key=[width,count,motion.matches].join('/');
+      const key=[width,height,count,motion.matches].join('/');
       if(config===key)return;
       config=key;
       if(still) {
-        still.resize(width,width*.831,count);
+        still.resize(width,height,count);
         still.draw(0,0);
         reveal();
-      } else worker.postMessage({width,count,animate:motion.matches});
+      } else worker.postMessage({width,height,count,animate:motion.matches});
     }
     function schedule() {
       if (!active() || queued)return;
@@ -117,7 +118,7 @@
       const r=canvas.getBoundingClientRect(), {clientX:x,clientY:y}=mouse;
       if (y>r.bottom || !r.width) return release();
       worker.postMessage({x:(x-r.left)/r.width,y:(y-r.top)/r.height,
-        azimuth:(x/innerWidth-.64)*.42,elevation:(.38-y/innerHeight)*.42});
+        azimuth:(x/innerWidth-.51)*.34,elevation:(.38-y/innerHeight)*.42});
     }
     window.addEventListener('pointermove',e=>{
       if (!live() || !config || e.pointerType!=='mouse' || e.buttons)return;
@@ -156,9 +157,9 @@
         targetX=targetY=yaw=pitch=0;
         loop.reset();
         if(m.pause)return;
-        const next=m.width+'/'+m.count;
+        const next=[m.width,m.height,m.count].join('/');
         if(next!==key) {
-          loop.resize(m.width,m.width*.831,m.count);
+          loop.resize(m.width,m.height,m.count);
           key=next;
         }
         enabled=m.animate;
@@ -224,29 +225,27 @@ function particleLoop(canvas) {
       const l=clamp(.55+.33*cos(tau*u/U-.42)+.31*sin(2*tau*(v/V-u/U))+.17*cos(4*tau*u/U+.65));
       a[i+6]=(.235+1.04*l*l)*(.35+rand()**2*1.5)*(1-.65*s**6);
       a[i+7]=rand()>.902 ? .72+2.11*rand()**2 : 0;
-      a[i+8]=rand()<.10 ? 1:0;
+      a[i+8]=rand();
       a[i+9]=rand();
       a[i+10]=rand()-.5;
       a[i+11]=rand()-.5;
     }
     return a;
   }
-  // Add the overlapping grains before mapping to silver or pale violet.
-  // Each entry stores luminance in its low bits and a tint flag above.
-  const tones=new Uint32Array(4096);
+  // Additive luminance only. Identical channels from graphite to white.
+  const tones=new Uint32Array(2048);
   for(let i=0;i<tones.length;i++){
-    const t=(i&2047)/4, k=i>=2048?1:0;
-    const val=224*(1-exp(-t/240));
-    const r=25+val*(.94-k*.17), g=25+val*(.954-k*.27), b=min(255,25+val*(1+k*.34));
-    tones[i]=0xff000000 | (b<<16) | (g<<8) | (r|0);
+    const gray=25+Math.round(224*(1-exp(-i/1090)));
+    tones[i]=0xff000000 | (gray*0x010101);
   }
-  function resize(width,diameter,count) {
-    stride=canvas.width=canvas.height=width;
-    image=ctx.createImageData(width,width);
+  function resize(width,height,count) {
+    stride=canvas.width=width;
+    canvas.height=height;
+    image=ctx.createImageData(width,height);
     rgb=new Uint32Array(image.data.buffer);
-    flux=new Uint32Array(width*width);
-    size=diameter*.5;
-    gain=diameter*diameter/count;
+    flux=new Uint32Array(width*height);
+    size=sqrt(width*height)*.4155;
+    gain=4*size*size/count;
     if(!cloud || cloud.length!==count*12)cloud=seed(count);
   }
   // Accumulate the wake only in the cells crossed by each stroke. The
@@ -259,7 +258,7 @@ function particleLoop(canvas) {
     if(!prev || now-prev.now>105)return;
     const dx=x-prev.x, dy=y-prev.y, len=sqrt(dx*dx+dy*dy);
     if(len<.0001 || len>.45)return;
-    const speed=min(1,len*12), radius=N*(.088+.057*speed);
+    const speed=min(1,len*12), radius=N*(.102+.066*speed);
     const steps=Math.ceil(len*32), amp=min(.051,len*.75)/steps;
     const ux=dx/len, uy=dy/len;
     for(let s=1;s<=steps;s++){
@@ -287,11 +286,11 @@ function particleLoop(canvas) {
   }
   function reset() {lastPoint=null; strength=0; xFlow.fill(0); yFlow.fill(0);}
   function draw(azimuth,elevation) {
-    const w=stride, h=w/2, a=cloud;
+    const w=stride, h=image.height, a=cloud, wide=w!==h;
     flux.fill(0);
     const ca=cos(.17+azimuth),sa=sin(.17+azimuth),ce=cos(elevation-.34),se=sin(elevation-.34);
     const scale=max(.55,size/312);
-    const factor=4*14*gain, gridScale=N/w;
+    const factor=4*14*gain, gridScale=N/w, gridY=N/h;
     for(let i=0;i<a.length;i+=12) {
       let x=a[i]*ca+a[i+2]*sa;
       let z=a[i+2]*ca-a[i]*sa;
@@ -299,10 +298,20 @@ function particleLoop(canvas) {
       z=z*ce+a[i+1]*se;
       const facing=(a[i+5]*ca-a[i+3]*sa)*ce+a[i+4]*se;
       const rim=1/(1+28*facing*facing);
-      let px=h+(x*.956-y*.293)*size, py=h+(y*.956+x*.293)*size;
+      // Project along the long diagonal; the far end narrows towards the
+      // masthead, with the near fold occupying the lower right of the hero.
+      let px,py;
+      if(wide) {
+        const along=x*.78+y*.626, across=y*.78-x*.626;
+        px=w*(.535+.429*along-.025*across);
+        py=h*(.431+.306*along+.288*across*(.87+.31*along)+.026*z);
+      } else {
+        px=w*.5+(x*.956-y*.293)*size;
+        py=h*.5+(y*.956+x*.293)*size;
+      }
       let wake=0;
       if(strength>0) {
-        const gx=px*gridScale, gy=py*gridScale;
+        const gx=px*gridScale, gy=py*gridY;
         if(gx>=0 && gy>=0 && gx<N-1 && gy<N-1){
           const bx=gx|0, by=gy|0, k=by*N+bx;
           if(xFlow[k] || yFlow[k] || xFlow[k+N+1] || yFlow[k+N+1]){
@@ -310,16 +319,16 @@ function particleLoop(canvas) {
             const a00=(1-tx)*(1-ty),a01=tx*(1-ty),a10=(1-tx)*ty,a11=tx*ty;
             const dx=xFlow[k]*a00+xFlow[k+1]*a01+xFlow[k+N]*a10+xFlow[k+N+1]*a11;
             const dy=yFlow[k]*a00+yFlow[k+1]*a01+yFlow[k+N]*a10+yFlow[k+N+1]*a11;
-            const offset=(.44+.88*a[i+9]+.32*z)*w;
-            px+=(dx+dy*a[i+10]*.9)*offset;
-            py+=(dy+dx*a[i+11]*.9)*offset;
+            const offset=(.45+.82*a[i+9]+.32*z);
+            px+=(dx+dy*a[i+10]*.9)*offset*w*.78;
+            py+=(dy+dx*a[i+11]*.9)*offset*h;
             wake=min(1,(abs(dx)+abs(dy))*12);
           }
         }
       }
-      if(px<8 || py<8 || px>w-9 || py>w-9)continue;
+      if(px<8 || py<8 || px>w-9 || py>h-9)continue;
       const ix=px|0,iy=py|0, fx=px-ix,fy=py-iy,p=iy*w+ix;
-      const k=a[i+6]*(1.04+.35*z+wake*.6);
+      const k=a[i+6]*(1.02+.35*z+wake*.58);
       const t=k*factor*(.62+rim*7.9);
       flux[p]+=t*(1-fx)*(1-fy);
       flux[p+1]+=t*fx*(1-fy);
@@ -331,14 +340,14 @@ function particleLoop(canvas) {
         for(let j=floor(py-rad)+1;j<py+rad;j++){
           for(let q=floor(px-rad)+1;q<px+rad;q++){
             const d=((q-px)**2+(j-py)**2)*inv;
-            if(d<1)flux[j*w+q]+=b*(1-d)*(1-d)+a[i+8]*65536;
+            if(d<1)flux[j*w+q]+=b*(1-d)*(1-d)*(.85+.3*a[i+8]);
           }
         }
       }
     }
     for(let j=0;j<flux.length;j++) {
       const v=flux[j];
-      rgb[j]=tones[min(v&65535,2047)+(v>=65536 ? 2048 : 0)];
+      rgb[j]=tones[min(v,2047)];
     }
     ctx.putImageData(image,0,0);
   }
