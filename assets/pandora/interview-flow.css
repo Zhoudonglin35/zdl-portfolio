@@ -1,11 +1,12 @@
-/* Pandora's exported frames share their edges. Preserve the same 16:9 box
-   at fractional viewport widths, including while images are decoding. */
+/* Only the continuous reader uses these compositions. The gallery and the
+   projection dialog still display each unmodified 16:9 export. */
 #reader > .board {
   --paper: #f8f9fd;
   --mist: #dcebff;
   --ice: #eef6ff;
   --midnight: #090e1a;
   --orbit: #040d1c;
+  isolation: isolate;
   background: var(--paper);
 }
 #reader > .board > img:first-child {
@@ -15,58 +16,70 @@
 }
 #reader > #p01 { background: linear-gradient(#01050d, #102a50 72%, var(--orbit)); }
 #reader > #p02 { background: linear-gradient(var(--orbit), #0b2140); }
-#reader > #p03, #reader > #p04 { background: linear-gradient(var(--mist), var(--paper)); }
-#reader > #p05 { background: linear-gradient(#b5ceff, var(--paper)) left / 46.5% 100% no-repeat var(--paper); }
+#reader > #p03 { background: linear-gradient(var(--mist), var(--paper)); }
 #reader > #p07, #reader > #p16 { background: linear-gradient(var(--mist), var(--ice)); }
 #reader > #p08, #reader > #p11, #reader > #p15 { background: var(--midnight); }
 #reader > #p09 { background: linear-gradient(#c2d7ff, var(--paper)) left / 63% 100% no-repeat var(--paper); }
-#reader > #p17 { background: linear-gradient(#b5ceff, var(--ice)) left / 46.5% 100% no-repeat var(--ice); }
+#reader > #p17 { background: var(--ice); }
 #reader > #p18 { background: linear-gradient(var(--ice), var(--paper) 48%, var(--mist)); }
 #reader > #p19 { background: linear-gradient(var(--mist), var(--ice)); }
 #reader > #p20 { background: linear-gradient(#8cb1fe, #c2e7ff); }
 
-/* Blend the exported artwork only where adjacent light panels meet in the
-   reading column. Keep dark chapter cuts, the gallery and the dialog intact. */
-#reader > :is(#p04, #p05, #p06, #p07, #p10, #p17, #p19, #p20)::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: var(--wash-width, 100%);
-  height: var(--wash-height);
-  pointer-events: none;
-  background: var(--wash-color, var(--paper));
-  --feather: linear-gradient(var(--direction, to bottom), #000 1px, #000e 22%, #0008 50%, #0002 78%, transparent);
-  -webkit-mask-image: var(--feather);
-  mask-image: var(--feather);
+/* 03–05 share the paper at the foot of the three-task illustration. The
+   chart's original blue ground varies across the whole export. Compensate
+   the two channels at source scale, without changing the opacity of its ink. */
+@supports (mix-blend-mode: color-dodge) {
+  #reader > #p04::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(#1d0e00 5%, #190c00 20%, #100a00 35%, #090500 50%, #030100 65%, #000 80%);
+    mix-blend-mode: color-dodge;
+  }
 }
 
-/* Start from the last flat color of the preceding panel. */
-#reader > #p04 { --wash-height: 12%; }
-#reader > #p05 { --wash-height: 10%; --wash-width: 46.6%; }
-#reader > #p10 { --wash-height: 19%; --wash-width: 50.1%; }
-#reader > #p17 { --wash-height: 8.4%; --wash-width: 46.6%; --wash-color: var(--ice); }
-
-/* Feather the outer photo edge into the text column, past Ani's paw. */
-#reader > #p10::before {
-  content: "";
+/* In the print-like spreads the left illustration has its own trim. Use the
+   same 88/1600 outer margin as the headings. Leave the type at full size. */
+#reader > .illustrated {
+  --trim: 53.5%;
+  --plate: 88.172%;
+}
+#reader > #p10.illustrated { --trim: 50%; --plate: 89%; }
+#reader > .illustrated > img:first-child {
+  clip-path: inset(0 0 0 calc(100% - var(--trim) + .1%));
+}
+#reader > .illustrated > img.artwork {
   position: absolute;
-  inset: 0 49.9% 0 46.6%;
-  z-index: 1;
+  left: 5.5%;
+  top: calc((100% - var(--plate)) / 2);
+  width: var(--plate);
+  height: var(--plate);
+  clip-path: inset(0 var(--trim) 0 0 round 2.55% / 4.5333%);
   pointer-events: none;
-  background: linear-gradient(to left, var(--paper) 1px, #f8f9fd80 43%, transparent);
 }
 
-/* Split the transition across the two frames to clear the map labels, Ani's
-   ears, and the phone animation that starts 4.8% down the closing frame. */
-#reader > #p06, #reader > #p07 { --wash-color: var(--mist); }
-#reader > #p06 { --wash-height: 5%; }
-#reader > #p07 { --wash-height: 4%; }
-#reader > #p19, #reader > #p20 { --wash-color: #b3ceff; }
-#reader > #p19 { --wash-height: 5.5%; }
-#reader > #p20 { --wash-height: 4.6%; }
-#reader > :is(#p06, #p19)::after {
-  top: auto;
-  bottom: 0;
-  --direction: to top;
+/* 06–07 form one spread. Replace the room with a continuous ground behind
+   the caption and the complete floating map, down to the halo behind Ani. */
+#reader > #p06 {
+  background:
+    radial-gradient(ellipse 24% 55% at 70% 100%, #e7f0fd 7%, transparent 98%),
+    linear-gradient(var(--paper) 4%, #edf3fe 42%, var(--mist) 94%);
+}
+#reader > #p06 > img:first-child {
+  clip-path: inset(21% 65.5% 29% 4%);
+  filter: brightness(1.2);
+  mix-blend-mode: multiply;
+}
+#reader > #p06 > .map-cutout {
+  position: absolute;
+  top: .8%;
+  left: 5.4%;
+  width: 90%;
+  height: 90%;
+  pointer-events: none;
+  filter: drop-shadow(0 min(.8vw, 14px) min(1.2vw, 20px) rgb(57 91 147 / 14%));
+}
+#reader > #p06 > .map-cutout img {
+  height: 100%;
 }
