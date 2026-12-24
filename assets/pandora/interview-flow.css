@@ -15,11 +15,11 @@
 }
 #reader > #p01 { background: linear-gradient(#01050d, #102a50 72%, var(--orbit)); }
 #reader > #p02 { background: linear-gradient(var(--orbit), #0b2140); }
-#reader > #p03, #reader > #p07 { background: linear-gradient(var(--mist), var(--paper)); }
-#reader > #p08 { background: linear-gradient(#b5ceff, var(--paper)) left / 46.5% 100% no-repeat var(--paper); }
-#reader > #p10, #reader > #p16 { background: linear-gradient(var(--mist), var(--ice)); }
-#reader > #p11, #reader > #p14, #reader > #p15 { background: var(--midnight); }
-#reader > #p12 { background: linear-gradient(#c2d7ff, var(--paper)) left / 63% 100% no-repeat var(--paper); }
+#reader > #p03, #reader > #p04 { background: linear-gradient(var(--mist), var(--paper)); }
+#reader > #p05 { background: linear-gradient(#b5ceff, var(--paper)) left / 46.5% 100% no-repeat var(--paper); }
+#reader > #p07, #reader > #p16 { background: linear-gradient(var(--mist), var(--ice)); }
+#reader > #p08, #reader > #p11, #reader > #p15 { background: var(--midnight); }
+#reader > #p09 { background: linear-gradient(#c2d7ff, var(--paper)) left / 63% 100% no-repeat var(--paper); }
 #reader > #p17 { background: linear-gradient(#b5ceff, var(--ice)) left / 46.5% 100% no-repeat var(--ice); }
 #reader > #p18 { background: linear-gradient(var(--ice), var(--paper) 48%, var(--mist)); }
 #reader > #p19 { background: linear-gradient(var(--mist), var(--ice)); }
