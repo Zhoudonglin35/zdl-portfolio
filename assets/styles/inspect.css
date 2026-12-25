@@ -60,9 +60,18 @@
 .index-frames img {
   display:block; width:100%; height:100%; object-fit:cover;
   object-position:calc(100% * var(--focus)) 32%;
-  opacity:calc(.76 + .24 * var(--open, 0));
   transform:translate3d(calc((var(--open, 0) - 1) * var(--focus) * var(--room)),0,0);
   pointer-events:none; -webkit-user-drag:none;
+}
+/* The expanded frame stays open after hover, but its shade returns. */
+.index-frames a::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:#000; opacity:.48;
+}
+.index-frames a:active::after,
+.index-frames a.is-selected:focus-visible::after { opacity:0; }
+@media (hover:hover) {
+  .index-frames a:hover::after { opacity:0; }
 }
 .index-caption {
   display:flex; width:100%; min-height:44px; gap:.9em;
@@ -71,13 +80,14 @@
 .index-count { opacity:.64; font-variant-numeric:tabular-nums; }
 .index-caption svg { width:1.15em; height:1.15em; margin-left:auto; flex:none; }
 @media (prefers-reduced-motion:no-preference) {
+  .index-frames a::after { transition:opacity .3s cubic-bezier(.22,.61,.36,1); }
   .index-caption svg { transition: transform .25s cubic-bezier(.23,1,.32,1); }
   .index-caption:is(:hover,:focus-visible) svg { transform:translate(2px,2px); }
 }
 @supports not (container-type:size) {
   .index-space { flex:1 0 auto; padding-block:1rem; }
   .index-frames { display:flex; gap:5px; }
-  .index-frames a { position:static; flex:1; padding:0; }
+  .index-frames a { position:relative; left:auto; flex:1; padding:0; }
   .index-frames a + a { border:0; }
   .index-frames a, .index-frames img { transform:none; }
   .index-frames .is-selected { flex:4; }
