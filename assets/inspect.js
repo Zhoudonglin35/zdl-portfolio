@@ -7,18 +7,76 @@
     const caption = nav.querySelector('.index-caption');
     const count = caption.querySelector('.index-count');
     const name = caption.querySelector('.index-name');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let active = links.findIndex(link => link.classList.contains('is-selected'));
+    let frame = 0, previous = 0, pointer;
+    // Distribute one fixed span across all covers. Every boundary follows
+    // the same critically damped motion, so reversing keeps its velocity.
+    const shares = links.map((_, i) => ({ value: +(i === active), speed: 0 }));
+    function draw() {
+      let offset = 0;
+      for (const [i, { value }] of shares.entries()) {
+        links[i].style.setProperty('--offset', offset.toFixed(6));
+        links[i].style.setProperty('--open', value.toFixed(6));
+        offset += value;
+      }
+    }
+    function settle() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      links.forEach((link,i) => {
+        shares[i].value = +(i === active);
+        shares[i].speed = 0;
+        link.style.removeProperty('--offset');
+        link.style.removeProperty('--open');
+      });
+    }
+    function tick(now) {
+      const dt = Math.max(0, (now - previous) / 1000);
+      previous = Math.max(previous, now);
+      // The exact solution keeps the same response at 60 and 120 Hz.
+      const omega = 19, decay = Math.exp(-omega * dt);
+      let moving = false;
+      for (const [i, s] of shares.entries()) {
+        const goal = +(i === active);
+        const delta = s.value - goal;
+        const rate = s.speed + omega * delta;
+        s.value = goal + (delta + rate * dt) * decay;
+        s.speed = (s.speed - omega * rate * dt) * decay;
+        if (Math.abs(s.value - goal) > .0006 || Math.abs(s.speed) > .012) moving = true;
+      }
+      if (!moving) return settle();
+      draw();
+      frame = requestAnimationFrame(tick);
+    }
+    reduce.addEventListener('change', settle);
+    window.addEventListener('pagehide', settle);
     function select(link) {
       if (link.classList.contains('is-selected')) return;
+      active = links.indexOf(link);
+      if (reduce.matches) settle();
+      else if (!frame) {
+        draw();
+        previous = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
       for (const item of links) item.classList.toggle('is-selected', item === link);
       count.textContent = link.dataset.number;
       name.textContent = link.dataset.name;
       caption.setAttribute('href', link.getAttribute('href'));
       caption.setAttribute('aria-label', '前往 ' + link.dataset.name);
     }
+    function hover(e) {
+      if (e.pointerType === 'touch' || e.buttons) return;
+      // Sliding an edge beneath a resting mouse must not select a neighbour.
+      if (pointer && pointer.x === e.clientX && pointer.y === e.clientY) return;
+      pointer = {x:e.clientX, y:e.clientY};
+      select(e.currentTarget);
+    }
+    nav.addEventListener('pointerleave', () => { pointer = null; });
     links.forEach((link, i) => {
-      link.addEventListener('pointerenter', e => {
-        if (e.pointerType !== 'touch' && !e.buttons) select(link);
-      });
+      link.addEventListener('pointerenter', hover);
+      link.addEventListener('pointermove', hover);
       link.addEventListener('focus', () => { if (link.matches(':focus-visible')) select(link); });
       link.addEventListener('click', () => select(link));
       link.addEventListener('keydown', e => {
