@@ -66,7 +66,7 @@
 /* The expanded frame stays open after hover, but its shade returns. */
 .index-frames a::after {
   content:""; position:absolute; inset:0; pointer-events:none;
-  background:#000; opacity:.48;
+  background:#000; opacity:.6;
 }
 .index-frames a:active::after,
 .index-frames a.is-selected:focus-visible::after { opacity:0; }
@@ -91,6 +91,38 @@
   .index-frames a + a { border:0; }
   .index-frames a, .index-frames img { transform:none; }
   .index-frames .is-selected { flex:4; }
+}
+
+/* Align the 36px ring with the project copy, inside a larger hit area. */
+.back-to-top {
+  --inset:clamp(16px, 1.5rem, 32px);
+  position:fixed; z-index:3;
+  left:calc(env(safe-area-inset-left, 0px) + var(--inset) - 6px);
+  bottom:calc(env(safe-area-inset-bottom, 0px) + var(--inset) - 6px);
+  width:48px; height:48px; display:grid; place-items:center;
+  color:rgb(255 255 255 / .7); border-radius:50%;
+  visibility:hidden; opacity:0; pointer-events:none;
+}
+.back-to-top::before {
+  content:""; position:absolute; inset:6px; border-radius:50%;
+  background:rgb(25 25 25 / .78); border:1px solid rgb(255 255 255 / .24);
+}
+.back-to-top svg { position:relative; }
+.back-to-top.is-visible { visibility:visible; opacity:1; pointer-events:auto; }
+body:has(dialog[open]) .back-to-top, html.inspecting .back-to-top { display:none; }
+.back-to-top:focus-visible { color:white; outline:1px solid; outline-offset:-3px; }
+@media (hover:hover) {
+  .back-to-top:hover { color:white; }
+  .back-to-top:hover::before { border-color:rgb(255 255 255 / .55); }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .back-to-top { transition:opacity .2s, visibility .2s, color .18s; }
+  .back-to-top::before { transition:border-color .18s; }
+  .back-to-top svg { transition:transform .22s cubic-bezier(.22,.61,.36,1); }
+  @media (hover:hover) {
+    .back-to-top:hover svg { transform:translateY(-2px); }
+  }
+  .back-to-top:active svg { transform:none; }
 }
 
 /* A small, pointer-transparent overlay inside the current top layer. */
