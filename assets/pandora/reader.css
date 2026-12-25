@@ -53,3 +53,11 @@ body { margin: 0; }
 #reader.mixed .board > video { display: block; width: 100%; height: auto; pointer-events: none; }
 #reader.long-form .board { width: min(82%, 1080px); }
 @media (orientation: portrait) { #reader.long-form .board { width: min(92%, 1080px); } }
+
+/* Match the cover's 3.75% corner radius regardless of each image's height.
+   The back link and preview dialog flank the board divs. Keep all joins square. */
+#reader.long-form > .board:is(:first-of-type, :last-of-type) {
+  container-type: inline-size;
+}
+#reader.long-form > .board:first-of-type > img { border-radius: 3.75cqw 3.75cqw 0 0; }
+#reader.long-form > .board:last-of-type > img { border-radius: 0 0 3.75cqw 3.75cqw; }
