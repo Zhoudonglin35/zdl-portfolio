@@ -7,6 +7,7 @@
 .index-space + bodycopy { width: calc(100% - 1.5 * var(--pad)); flex: none; }
 .index-space {
   flex: 1 0 0;
+  min-height: 128px;
   display: flex;
   justify-content: flex-end;
   align-items: center;
@@ -15,6 +16,7 @@
 .project-index {
   width: 41.22%;
   min-width: min(100%,480px);
+  container-type: inline-size;
   font: 400 clamp(13px,1.1rem,20px)/1.1 var(--sans);
   letter-spacing: -.02em;
   color: var(--ink);
@@ -25,14 +27,11 @@
   position: relative;
   overflow: clip;
   height: 12vh;
-  height: clamp(66px, min(15svh, 22cqw, calc(100cqh - 5.4rem)), 216px);
-}
-@container index-space (max-height: 123px) {
-  .project-index { display: none; }
+  height: clamp(66px, min(15svh, 17cqw, calc(100cqh - 5.4rem)), 216px);
 }
 @media (orientation:portrait) {
   .project-index { width: 100%; }
-  .index-strip { height: clamp(80px, min(34cqw, 17svh, calc(100cqh - 4rem)), 216px); }
+  .index-strip { height: clamp(76px, min(27cqw, 17svh, calc(100cqh - 4rem)), 216px); }
 }
 /* The next frame covers the previous one. Move both frames and images
    by translation so that the product never stretches as the strip opens. */
@@ -44,7 +43,7 @@
   height: 100%;
 }
 @container (max-width: 535px) {
-  .index-frames { --step: 8.65cqw; --gutter: 3px; }
+  .index-frames { --step: clamp(25px,7.95cqw,8.65cqw); --gutter: 3px; }
 }
 .index-frames a {
   position:absolute; top:0; left:calc(var(--i) * var(--step));

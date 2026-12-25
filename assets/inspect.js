@@ -37,14 +37,16 @@
   // 340ms owns the gesture. Touch, pen, buttons and videos stay native.
   const root = document.documentElement;
   const clamp = (x,a,b) => Math.max(a,Math.min(x,b));
-  let hold, blockClick = 0;
+  let hold, blockClick = false;
   function finish() {
     const p = hold;
     if (!p) return;
     hold = null;
     clearTimeout(p.timer);
     if (!p.lens) return;
-    blockClick = performance.now() + 500;
+    // A scroll or resize may hide the lens long before the mouse comes up.
+    // The next real pointerdown starts a new gesture, without a timeout.
+    blockClick = true;
     cancelAnimationFrame(p.frame);
     p.lens.remove();
     root.classList.remove('inspecting');
@@ -102,7 +104,7 @@
   }
   document.addEventListener('pointerdown', e => {
     finish();
-    blockClick = 0;
+    blockClick = false;
     if (e.pointerType !== 'mouse' || !e.isPrimary || e.button !== 0 || e.ctrlKey || e.metaKey || e.altKey) return;
     const img = e.target.closest('.portfolio-viewer-stage > img, .ani-canvas > img:not(.ani-screen), .board > img, .ani-art > img:not(.ani-screen), media-item.zoomable > img');
     if (!img || img.closest('[href]:not(.ani-art), .frame-strip') || !img.naturalWidth) return;
@@ -128,11 +130,11 @@
     document.addEventListener(type,e => { if (hold?.id === e.pointerId) finish(); },true);
   }
   document.addEventListener('click',e => {
-    if (blockClick && e.detail && performance.now() < blockClick) {
+    if (blockClick && e.detail) {
       e.preventDefault();
       e.stopImmediatePropagation();
     }
-    blockClick = 0;
+    blockClick = false;
   },true);
   window.addEventListener('blur',finish);
   for (const type of ['pagehide','resize','wheel','scroll','keydown','visibilitychange','close']) {
