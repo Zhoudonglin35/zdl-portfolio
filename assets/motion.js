@@ -1,12 +1,80 @@
-/* Shared motion for both portfolio viewers. Nothing intercepts scroll or wheel. */
+/* Shared motion for both portfolio viewers. Touch and precision scrolling stay native. */
 (() => {
   'use strict';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const enabled = () => !reduce.matches && !!Element.prototype.animate;
   const ease = 'cubic-bezier(.22,.82,.24,1)';
   const shift = px => 'translate3d('+px+'px,0,0)';
-  const slides = new WeakMap();
+  const slides = new Map();
+  function track(target,a) {
+    slides.get(target)?.cancel();
+    slides.set(target,a);
+    a.oncancel=a.onfinish=()=>{ if(slides.get(target)===a)slides.delete(target); };
+  }
   const active = new Map();
+
+  // Load the two optional enhancements after layout, on fine pointers only.
+  // Each script is self-hosted and pinned in both SRI and the page CSP.
+  const desktop=matchMedia('(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference)');
+  const vendor=new URL('vendor/',document.currentScript.src);
+  const libraries={
+    Lenis:['lenis-1.3.32.min.js','sha384-ZrOayB8UT90LxcVG9wP6U2p3uq/CxlrZof0fyI68OSveDOlXzyT60FjuyKgOQLGi'],
+    gsap:['gsap-3.15.1.min.js','sha384-wmPg30aF2MX3bCS9zlScF1aNKFJlH2utmsHCPfHUcbt9RPy5XTT+JqxbIoxzmP2Y']
+  };
+  function onDesktop(name,setup) {
+    let loading=false, dispose;
+    function sync(){
+      if(!desktop.matches){
+        dispose?.();
+        dispose=null;
+        return;
+      }
+      if(dispose || loading)return;
+      if(window[name]){ dispose=setup(window[name]); return; }
+      loading=true;
+      const [file,integrity]=libraries[name];
+      const script=document.createElement('script');
+      script.integrity=integrity;
+      script.fetchPriority='low';
+      script.src=new URL(file,vendor);
+      script.onload=()=>{loading=false;if(window[name])sync();};
+      script.onerror=()=>{loading=false;};
+      document.head.append(script);
+    }
+    desktop.addEventListener('change',sync);
+    requestAnimationFrame(()=>requestAnimationFrame(sync));
+  }
+
+  function wheelMotion(Lenis) {
+    let precisionUntil=0;
+    // WheelEvent has no device identifier. Pass through continuous pixel
+    // streams, including large integer deltas in the middle of a gesture.
+    function accept({event:e}){
+      const d=Math.abs(e.deltaY);
+      const tick=e.deltaMode===1 || (e.deltaMode===0 && d>=50 &&
+        (d%100===0 || d%120===0 || (Number.isInteger(d) && Math.abs(e.wheelDeltaY)===120)));
+      const now=performance.now();
+      if(!tick || e.deltaX)precisionUntil=now+170;
+      if(e.type!=='wheel' || !tick || now<precisionUntil || !d || e.defaultPrevented ||
+         e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !e.cancelable ||
+         document.fullscreenElement || document.querySelector('dialog[open]') ||
+         e.target.closest?.('video,textarea,select,[contenteditable],[data-lenis-prevent]')){
+        interrupt();
+        return false;
+      }
+      return true;
+    }
+    // This version's autoRaf sleeps when the last scroll frame settles.
+    const scroll=new Lenis({autoRaf:true,lerp:.24,syncTouch:false,virtualScroll:accept});
+    function interrupt(){ if(scroll.isAnimating)scroll.reset(); }
+    const controller=new AbortController();
+    for(const type of ['keydown','pointerdown','pagehide','blur','hashchange','popstate',
+                        'fullscreenchange','visibilitychange','portfolio-preview']){
+      window.addEventListener(type,interrupt,{capture:true,passive:true,signal:controller.signal});
+    }
+    return ()=>{ controller.abort();scroll.destroy(); };
+  }
+  if(document.querySelector('#reader, .page[page-url^="project-"], .ani-full'))onDesktop('Lenis',wheelMotion);
 
   // Capture a pointer only once a horizontal gesture wins. A vertical gesture,
   // tap, pinch or native video control stays entirely in browser hands.
@@ -101,11 +169,38 @@
     if(panel.classList.contains('returning'))return;
     if(!event?.detail || !flight(panel,source,target,true))panel.close();
   }
+  // Commit the final, natively scrollable layout first. Match the clicked
+  // pixel on both sides of that change, including a rapid second click.
+  function zoom(panel,stage,target,modifier,x,y,width) {
+    if(panel.classList.contains('returning'))return;
+    const from=target.getBoundingClientRect();
+    if(!from.width || !from.height)return;
+    const grow=!stage.classList.contains(modifier);
+    if(grow && width!==undefined && width<=target.offsetWidth+1)return;
+    const view=stage.getBoundingClientRect();
+    x=x??view.left+view.width/2;
+    y=y??view.top+view.height/2;
+    const fx=(x-from.left)/from.width, fy=(y-from.top)/from.height;
+    reset(panel);
+    slides.get(target)?.cancel();
+    stage.classList.toggle(modifier,grow);
+    if(width!==undefined)target.style.width=grow ? width+'px' : '';
+    const box=target.getBoundingClientRect();
+    if(!box.width || !box.height)return;
+    stage.scrollTo(stage.scrollLeft+box.left+fx*box.width-x,stage.scrollTop+box.top+fy*box.height-y);
+    if(!enabled() || Math.max(from.height,box.height)>4*innerHeight)return;
+    const to=target.getBoundingClientRect();
+    const start='translate3d('+(from.left-to.left)+'px,'+(from.top-to.top)+'px,0) scale('+
+      (from.width/to.width)+','+(from.height/to.height)+')';
+    const a=target.animate([{transformOrigin:'0 0',transform:start},{transformOrigin:'0 0',transform:'none'}],
+      {duration:grow?306:236,easing:'cubic-bezier(.2,.78,.22,1)'});
+    track(target,a);
+  }
   function turn(target, direction) {
     if(!target || !direction || !enabled())return;
     const a=target.animate([{opacity:.42,transform:shift(direction*Math.min(70,innerWidth*.09))},
       {opacity:1,transform:'none'}],{duration:216,easing:ease});
-    slides.set(target,a);
+    track(target,a);
   }
   // While a preview is open, keep its original frame available for the return.
   function viewerDrag(panel,stage,getTarget,allowed,canStep,step) {
@@ -122,17 +217,19 @@
         const start=target.style.transform;
         target.style.transform='';
         if(dir && canStep(dir))step(dir);
-        else if(start && enabled())slides.set(target,target.animate({transform:[start,'none']},{duration:228,easing:ease}));
+        else if(start && enabled())track(target,target.animate({transform:[start,'none']},{duration:228,easing:ease}));
       });
     panel.addEventListener('close',()=>{cancel();reset(panel);});
     panel.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key.startsWith('Arrow'))cancel();});
     stage.addEventListener('click',()=>{if(!panel.classList.contains('returning'))reset(panel);},true);
   }
   reduce.addEventListener('change',()=>{
+    for(const a of slides.values())a.cancel();
+    slides.clear();
     for(const panel of active.keys()) {
       if(panel.classList.contains('returning'))panel.close();
       reset(panel);
     }
   });
-  window.PortfolioMotion={drag,viewerDrag,open,close,turn,reset,enabled,shift,ease};
+  window.PortfolioMotion={onDesktop,zoom,drag,viewerDrag,open,close,turn,reset,enabled,shift,ease};
 })();

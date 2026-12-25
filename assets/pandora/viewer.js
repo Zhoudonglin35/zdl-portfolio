@@ -136,7 +136,7 @@
     window.SlideCache?.preview(items,index,!reader);
     stage.scrollTo(0,0);
     if (item === home) placeEyes(canvas);
-    if (movie) canvas.querySelector('video').play().catch(() => {});
+    if (movie && !reduced.matches) canvas.querySelector('video').play().catch(() => {});
     dialog.setAttribute('aria-label', '第 '+(i+1)+' 张，共 '+items.length+' 张。'+label);
     prev.hidden = reader ? i === 0 : items.length < 2;
     next.hidden = reader ? i === items.length-1 : items.length < 2;
@@ -145,6 +145,7 @@
   }
   function zoom(x, y) {
     if (canvas.querySelector(':scope > video')) return;
+    if (motion.zoom) return motion.zoom(dialog,stage,canvas,'is-large',x,y);
     const b = canvas.getBoundingClientRect();
     if (!stage.classList.toggle('is-large')) { stage.scrollTo(0,0); return; }
     const fx = x === undefined ? .5 : (x-b.left)/b.width;

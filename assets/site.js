@@ -20,17 +20,26 @@
 /* Defer large MP4 transfers until their section is near the viewport. */
 (() => {
   const videos = document.querySelectorAll('video[data-autoplay]');
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce) videos.forEach(video => { video.controls = true; });
-  function start(video) { video.play().catch(() => { video.controls = true; }); }
+  if (!videos.length) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const visible = new Set();
+  function update(video) {
+    if (reduce.matches) video.controls = true;
+    if (!visible.has(video) || document.hidden || reduce.matches) video.pause();
+    else if (!video.dataset.userPaused) video.play().catch(() => { video.controls = true; });
+  }
+  reduce.addEventListener('change', () => videos.forEach(update));
+  document.addEventListener('visibilitychange', () => visible.forEach(update));
+  if (reduce.matches) videos.forEach(update);
   if (!('IntersectionObserver' in window)) {
-    if (!reduce) videos.forEach(start);
+    videos.forEach(video => { visible.add(video); update(video); });
     return;
   }
   const observer = new IntersectionObserver(entries => {
     for (const {target, isIntersecting} of entries) {
-      if (!isIntersecting) target.pause();
-      else if (!reduce && !target.dataset.userPaused) start(target);
+      if (isIntersecting) visible.add(target);
+      else visible.delete(target);
+      update(target);
     }
   }, {rootMargin: '180px 0px'});
   videos.forEach(video => observer.observe(video));

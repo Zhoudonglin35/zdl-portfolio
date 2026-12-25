@@ -1,26 +1,21 @@
 /* Preserve the original gap before the detail arrow in the flex link. */
 .ani-interview .detail-tip { white-space: pre; }
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .lead-gallery { transition: transform .32s cubic-bezier(.2,.75,.22,1); }
-  .lead-gallery:hover { transition-duration: .2s; }
-  .lead-gallery.dragging { transition: none; }
-}
 @media (prefers-reduced-motion: no-preference) {
   /* The four columns open in the pauses between the three lines. A first
      scroll, restored session or anchor navigation ends the whole sequence. */
   body.home:not(:has(h1.has-settled)) .pinned-top column-unit {
-    animation: masthead-in .58s cubic-bezier(.22,.68,.24,1) var(--at,0ms) backwards;
+    animation: masthead-in .51s cubic-bezier(.22,.68,.24,1) var(--at,0ms) backwards;
   }
-  .pinned-top column-unit[slot="1"] { --at: 108ms; }
-  .pinned-top column-unit[slot="2"] { --at: 216ms; }
-  .pinned-top column-unit[slot="3"] { --at: 324ms; }
+  .pinned-top column-unit[slot="1"] { --at: 94ms; }
+  .pinned-top column-unit[slot="2"] { --at: 188ms; }
+  .pinned-top column-unit[slot="3"] { --at: 282ms; }
   @keyframes masthead-in {
     0%, 100% {
       mask-image:linear-gradient(90deg,black 33.33%,transparent 66.67%);
       mask-size:310% 100%;
       mask-repeat:no-repeat;
     }
-    from { opacity:0; transform:translateY(.36rem); mask-position:99% 50%; }
+    from { opacity:0; transform:translateY(.29rem); mask-position:99% 50%; }
     to { opacity:1; transform:none; mask-position:0% 50%; }
   }
 
@@ -28,18 +23,28 @@
      including the spaces and the original responsive horizontal scale. */
   h1[uses]:not(.has-settled) .title-line {
     display:inline-block;
-    --at:54ms;
-    --step:34ms;
-    animation: line-settle .64s cubic-bezier(.19,.76,.2,1) var(--at) backwards;
+    --at:48ms;
+    --step:28ms;
+    animation: line-settle .59s cubic-bezier(.19,.76,.2,1) var(--at) backwards;
   }
-  h1[uses]:not(.has-settled) .title-line:nth-of-type(2) { --at:174ms; --step:24ms; }
-  h1[uses]:not(.has-settled) .title-line:nth-of-type(3) { --at:352ms; --step:30ms; }
+  h1[uses]:not(.has-settled) .title-line:nth-of-type(2) { --at:154ms; --step:20ms; }
+  h1[uses]:not(.has-settled) .title-line:nth-of-type(3) { --at:292ms; --step:25ms; }
   h1[uses]:not(.has-settled) .title-line > span {
-    animation: letter-in .46s cubic-bezier(.26,.57,.23,1) backwards;
+    animation: letter-in .39s cubic-bezier(.26,.57,.23,1) backwards;
     animation-delay:calc(var(--at) + var(--i) * var(--step));
   }
+  @media (pointer:coarse), (max-width:700px) {
+    h1[uses]:not(.has-settled) .title-line > span {
+      animation-duration:.32s;
+      animation-delay:calc((var(--at) + var(--i) * var(--step)) * .7);
+    }
+    body.home:not(:has(h1.has-settled)) .pinned-top column-unit {
+      animation-duration:.42s;
+      animation-delay:calc(var(--at,0ms) * .7);
+    }
+  }
   @keyframes line-settle {
-    from { transform:translateY(.078em); }
+    from { transform:translateY(.058em); }
     to { transform:none; }
   }
   @keyframes letter-in {
@@ -47,32 +52,37 @@
     to { opacity:1; }
   }
 
-  /* Follow native scroll in both directions, only within the first and
-     last few pixels of visibility. No delays, pending classes or wheel JS.
-     Keep long-form case study boards and the full reading area untouched. */
+  /* A view timeline has no pending/hidden state. Even a fast anchor jump
+     lands on fully readable content, without a JS scroll observer. */
   @supports (animation-timeline:view()) and (animation-range:cover 0px cover min(12vh,104px)) {
     .page:is([page-url^="project-"],[page-url="pandora"],[page-url="about"]) :is(
       hr + column-set > column-unit,
       column-unit > gallery-slideshow, .ani-index > gallery-slideshow,
       column-unit > media-item, gallery-grid > media-item
-    ):not(:focus-within) {
-      --edge:min(12vh,104px);
-      animation: arrive linear, depart linear;
+    ):not(:focus-within),
+    #reader:not(:fullscreen,.long-form) > .board:not(:focus-within,:target,:where(#reader:not(.mixed) > :is(#p03,#p04,#p05,#p06,#p07))) {
+      animation: arrive cubic-bezier(.22,.61,.36,1), depart cubic-bezier(.64,0,.78,.39);
       animation-duration:auto;
       animation-timeline:view(block);
-      animation-range:cover 0px cover var(--edge), cover calc(100% - var(--edge)) cover 100%;
+      animation-range:cover 0px cover var(--travel,min(11vh,96px)), cover calc(100% - var(--travel,min(11vh,96px))) cover 100%;
+    }
+    /* Preserve edge-to-edge alignment. Skip the linked Pandora spreads,
+       tall posters, fullscreen presentation and focused boards entirely. */
+    #reader > .board {
+      --travel:min(7vh,64px);
+      --edge-opacity:.92;
     }
     .page hr + column-set > column-unit {
-      --edge-opacity:.55;
-      --edge-shift:clamp(4px,.85vh,9px);
+      --edge-opacity:.64;
+      --edge-shift:clamp(3px,.68vh,7px);
     }
     @keyframes arrive {
-      from { opacity:var(--edge-opacity,.74); translate:0 var(--edge-shift,0px); }
+      from { opacity:var(--edge-opacity,.8); translate:0 var(--edge-shift,0px); }
       to { opacity:1; translate:none; }
     }
     @keyframes depart {
       from { opacity:1; translate:none; }
-      to { opacity:var(--edge-opacity,.74); translate:0 calc(-1 * var(--edge-shift,0px)); }
+      to { opacity:var(--edge-opacity,.8); translate:0 calc(-1 * var(--edge-shift,0px)); }
     }
   }
   :root { --settle: cubic-bezier(.23,1,.32,1); }

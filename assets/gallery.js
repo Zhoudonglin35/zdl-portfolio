@@ -193,7 +193,7 @@
     let full;
     if (m.tagName==='VIDEO') {
       full=m.cloneNode(true); full.controls=true; full.muted=m.muted;
-      full.autoplay=true; full.preload='metadata';
+      full.autoplay=!reduceMotion.matches; full.preload='metadata';
     } else {
       full=new Image(); full.alt=m.alt; full.draggable=false;
       // Render the already decoded picture while its high-resolution copy loads.
@@ -209,6 +209,10 @@
       }
       full.src=m.dataset.full || item.dataset.full || m.currentSrc || m.src;
       full.addEventListener('click', e=>{
+        if(motion.zoom){
+          motion.zoom(viewer,stage,full,'is-enlarged',e.clientX,e.clientY,full.naturalWidth);
+          return;
+        }
         const expand=!stage.classList.contains('is-enlarged');
         if (!expand) {stage.classList.remove('is-enlarged');full.style.width='';return;}
         if(!full.naturalWidth)return;
@@ -222,7 +226,7 @@
     }
     stage.appendChild(full);motion.turn(full,dir);
     window.SlideCache?.preview(group,index,true);
-    if(full.tagName==='VIDEO')full.play().catch(()=>{});
+    if(full.tagName==='VIDEO' && !reduceMotion.matches)full.play().catch(()=>{});
     caption.textContent=item.querySelector('figcaption')?.textContent.trim()||'';
     viewer.setAttribute('aria-label',(m.alt || m.getAttribute('aria-label') || '作品预览')+'（'+(index+1)+' / '+group.length+'）');
     prev.hidden=next.hidden=group.length<2;
