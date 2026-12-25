@@ -1,0 +1,94 @@
+/* Pandora's storyboards share a 1600px baseline, not a fixed slide ratio.
+   The viewer builds a fresh canvas on open and on every slide change. */
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/01.webp"]) { --art-h: 1060; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/02.webp"]) { --art-h: 1060; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/03.webp"]) { --art-h: 1264; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/04.webp"]) { --art-h: 952; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/05.webp"]) { --art-h: 746; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/06.webp"]) { --art-h: 1090; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/07.webp"]) { --art-h: 1000; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/08.webp"]) { --art-h: 924; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/09.webp"]) { --art-h: 1510; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/10.webp"]) { --art-h: 860; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/11.webp"]) { --art-h: 978; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/12.webp"]) { --art-h: 828; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/13.webp"]) { --art-h: 956; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/14.webp"]) { --art-h: 1224; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/15.webp"]) { --art-h: 1112; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/16.webp"]) { --art-h: 1320; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/17.webp"]) { --art-h: 1152; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/18.webp"]) { --art-h: 1084; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/19.webp"]) { --art-h: 960; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/20.webp"]) { --art-h: 1176; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/21.webp"]) { --art-h: 1416; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/story/22.webp"]) { --art-h: 1080; }
+
+/* Each carousel reserves the height of its opening slide. Fit the other
+   boards inside that space without cropping or moving the next project. */
+.pandora-story #research { --slot-h: 1060; }
+.pandora-story #route { --slot-h: 1090; }
+.pandora-story :is(#remote,#home) { --slot-h: 978; }
+.pandora-story :is(#play,#handoff) { --slot-h: 1084; }
+.pandora-story gallery-slideshow > media-item { display: flex; flex-direction: column; }
+.pandora-story .ani-art {
+  width: min(100%, calc(100% * var(--slot-h) / var(--art-h)));
+  margin-block: max(0px, calc(100% * (var(--slot-h) - var(--art-h)) / 3200));
+  margin-inline: auto;
+  aspect-ratio: 1600 / var(--art-h);
+}
+.pandora-story .ani-art:focus-visible {
+  outline: 3px solid #396fcb;
+  outline-offset: -3px;
+}
+.pandora-story gallery-grid.ani-index {
+  /* Equal bottom baselines for the featured case and two rows of thumbnails. */
+  --lead: calc(48.61% + (var(--space-y) + var(--note-height) + var(--note-gap) - 1.289 * var(--space-x)) / 1.326);
+}
+.pandora-story .ani-index .ani-note {
+  font-size: var(--note-size);
+  color: #c2c2bf;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Native scrolling and native proportions keep every join flush. */
+#reader.pandora-story > .board { overflow: clip; --edge-opacity: 1; }
+#reader.pandora-story > .board:focus-visible { outline-offset: -3px; }
+#reader.pandora-story > .board > img:first-child { display: block; width: 100%; height: auto; }
+.ani-stage:not(.is-large) > .ani-canvas:has(> img[src*="/pandora/story/"]) {
+  --fit-h: 92vh;
+  --fit-h: 92dvh;
+  max-width: min(1600px, calc(var(--fit-h) * 1600 / var(--art-h)));
+}
+.ani-stage > .ani-canvas:has(> img[src*="/pandora/story/"]) {
+  aspect-ratio: 1600 / var(--art-h);
+  background-size: contain;
+}
+@media (orientation: portrait) {
+  .ani-stage:not(.is-large) > .ani-canvas:has(> img[src*="/pandora/story/"]) { width: 94%; }
+}
+
+/* Only the video rectangle replaces the static eyes. Its original subtitle
+   line in Chinese is visible; the lower line sits outside this crop. */
+.ani-eye-panel {
+  inset: 11.111111% auto auto 40.375%;
+  width: 53.375%;
+  height: 41.319444%;
+  background: #101216;
+}
+.ani-eye-panel img.ani-base { visibility: hidden; }
+.ani-eye-panel video.ani-eyes {
+  inset: 0;
+  width: 100%;
+  height: auto;
+  max-width: none;
+  mix-blend-mode: screen;
+}
+.ani-art img.ani-screen, .ani-canvas img.ani-screen, #reader.pandora-story .board img.screen {
+  left: 65%; top: 8.518519%;
+  width: 26%; height: 83.055556%;
+  border-radius: 15.625% / 7.246377%;
+  object-fit: cover;
+}
+

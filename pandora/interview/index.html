@@ -14,60 +14,41 @@
 <link rel="stylesheet" href="../../assets/pandora/viewer.css?v=6">
 <script defer src="../../assets/slide-cache.js?v=1" integrity="sha384-CnhlDiBCnPuV8O75mH6R9rUBhmjUhzYZ+86E6DE/sjEI5RE+QF9x/tlVb3fdDM3i"></script>
 <script defer src="../../assets/pandora/viewer.js?v=11" integrity="sha384-WuUCdAvXyFXzw6iCcXclklDA+wtinEmU6hD847RmOUpr5sCrxxDZPCxx976Smhcf"></script>
-<link rel="stylesheet" href="../../assets/pandora/interview-flow.css?v=20261224-paper">
 <link rel="stylesheet" href="../../assets/styles/preview-close.css?v=2">
 <link rel="stylesheet" href="../../assets/styles/motion.css?v=5">
 <link rel="stylesheet" href="../../assets/styles/inspect.css?v=3">
 <script defer src="../../assets/inspect.js?v=3" integrity="sha384-W5vjZn3FsH/DWUaidnCM9j26rz9E4dAWbrBcFFQiSf7Jj+nlcEgsJ6VnfAzGRb2u"></script>
+<link rel="stylesheet" href="../../assets/pandora/story.css">
 </head>
 <body>
-<main id="reader" aria-label="Pandora 项目详情">
+<main id="reader" class="mixed pandora-story" aria-label="Pandora 项目详情">
   <a aria-label='返回作品' href='../../pandora/#pandora' id='back'>
     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
       <path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
     </svg>
   </a>
-  <!-- Coordinates follow the 1600 x 900 export, independent of device scale. -->
-  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-    <defs>
-      <clipPath id="ani-map-silhouette" clipPathUnits="objectBoundingBox">
-        <rect transform="scale(.000625 .00111111111)" x="949" y="66" width="470" height="834" rx="60"/>
-        <rect transform="scale(.000625 .00111111111)" x="893" y="207" width="582" height="158" rx="44"/>
-      </clipPath>
-    </defs>
-  </svg>
-  <div class="board" id="p01"><img width="3200" height="1800" src="../../assets/pandora/01.webp?v=20261222" srcset="../../assets/pandora/small/01.webp?v=20261222 1600w, ../../assets/pandora/01.webp?v=20261222 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="Pandora，Ani 机器狗配套 App。交互设计师 ZDL 负责体验架构与核心交互。" fetchpriority="high"></div>
-  <div class="board" id="p02"><img width="3200" height="1800" src="../../assets/pandora/02.webp?v=20261222" srcset="../../assets/pandora/small/02.webp?v=20261222 1600w, ../../assets/pandora/02.webp?v=20261222 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="点了「去书房」，Ani 出发了吗？从首页、地图到遥控，区分发出指令和设备实际行动。" decoding="async"></div>
-  <div class="board" id="p03"><img width="3200" height="1800" src="../../assets/pandora/03.webp?v=20261222-1e4ec6ce" srcset="../../assets/pandora/small/03.webp?v=20261222-1e4ec6ce 1600w, ../../assets/pandora/03.webp?v=20261222-1e4ec6ce 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="照看、委托、接管。在首页查看 Ani 的状态，在地图上指定书房让它自主前往，必要时再接管遥控。" loading="lazy" decoding="async"></div>
-  <div class="board" id="p04"><img width="3200" height="1800" src="../../assets/pandora/07.webp?v=20261221-flow" srcset="../../assets/pandora/small/07.webp?v=20261221-flow 1600w, ../../assets/pandora/07.webp?v=20261221-flow 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="三款同类 App 的 30 条公开评论中，13 条涉及连接或操控。将「指令已发出」与「Ani 已出发」分开显示。" loading="lazy" decoding="async"></div>
-  <div class="board illustrated" id="p05">
-    <img width="3200" height="1800" src="../../assets/pandora/08.webp?v=20261221-flow" srcset="../../assets/pandora/small/08.webp?v=20261221-flow 1600w, ../../assets/pandora/08.webp?v=20261221-flow 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="点「去书房」后，等待回应时可取消，确认出发后可暂停，停稳后可选下一站。" loading="lazy" decoding="async">
-    <img class="artwork" width="3200" height="1800" src="../../assets/pandora/08.webp?v=20261221-flow" srcset="../../assets/pandora/small/08.webp?v=20261221-flow 1600w, ../../assets/pandora/08.webp?v=20261221-flow 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="" aria-hidden="true" loading="lazy" decoding="async">
-  </div>
-  <div class="board" id="p06">
-    <img width="3200" height="1800" src="../../assets/pandora/09.webp?v=20261221-flow" srcset="../../assets/pandora/small/09.webp?v=20261221-flow 1600w, ../../assets/pandora/09.webp?v=20261221-flow 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="信号断了，Ani 可能还在走。断连时地图保留最后位置，重连后同步进度，确认位置再操作。" loading="lazy" decoding="async">
-    <span class="map-cutout" aria-hidden="true"><img class="artwork" style="clip-path:url(#ani-map-silhouette)" width="3200" height="1800" src="../../assets/pandora/09.webp?v=20261221-flow" srcset="../../assets/pandora/small/09.webp?v=20261221-flow 1600w, ../../assets/pandora/09.webp?v=20261221-flow 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="" aria-hidden="true" loading="lazy" decoding="async"></span>
-  </div>
-  <div class="board" id="p07"><img width="3200" height="1800" src="../../assets/pandora/10.webp?v=20261221" srcset="../../assets/pandora/small/10.webp?v=20261221 1600w, ../../assets/pandora/10.webp?v=20261221 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="重连后，先看清 Ani 眼前的路，再决定是否接管。图表对比了 78 位 AIBO 用户对三项功能的期望评分。" loading="lazy" decoding="async"></div>
-  <div class="board" id="p08"><img width="3200" height="1800" src="../../assets/pandora/11.webp?v=20261221" srcset="../../assets/pandora/small/11.webp?v=20261221 1600w, ../../assets/pandora/11.webp?v=20261221 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="先查看实时画面，需要绕开障碍时再申请接管。Ani 就绪后显示摇杆。" loading="lazy" decoding="async"></div>
-  <div class="board" id="p09"><img width="3200" height="1800" src="../../assets/pandora/12.webp?v=20261221-flow" srcset="../../assets/pandora/small/12.webp?v=20261221-flow 1600w, ../../assets/pandora/12.webp?v=20261221-flow 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="对比横屏遥控的悬浮操作、侧栏分区和双窗并列布局。选用悬浮操作，接管后才显示摇杆。" loading="lazy" decoding="async"></div>
-  <div class="board illustrated" id="p10">
-    <img width="3200" height="1800" src="../../assets/pandora/13.webp?v=20261221" srcset="../../assets/pandora/small/13.webp?v=20261221 1600w, ../../assets/pandora/13.webp?v=20261221 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="Ani 趴着时先确认周围环境，站稳后才启用摇杆。中途取消接管就不会进入遥控。" loading="lazy" decoding="async">
-    <img class="artwork" width="3200" height="1800" src="../../assets/pandora/13.webp?v=20261221" srcset="../../assets/pandora/small/13.webp?v=20261221 1600w, ../../assets/pandora/13.webp?v=20261221 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="" aria-hidden="true" loading="lazy" decoding="async">
-  </div>
-  <div class="board" id="p11"><img width="3200" height="1800" src="../../assets/pandora/14.webp?v=20261221-flow" srcset="../../assets/pandora/small/14.webp?v=20261221-flow 1600w, ../../assets/pandora/14.webp?v=20261221-flow 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="急停时锁定摇杆并保留画面。解除急停后，Ani 留在原地，等待新指令。" loading="lazy" decoding="async"></div>
-  <div class="board" id="p12"><img width="3200" height="1800" src="../../assets/pandora/04.webp?v=20261222-d865b386" srcset="../../assets/pandora/small/04.webp?v=20261222-d865b386 1600w, ../../assets/pandora/04.webp?v=20261222-d865b386 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="对比 9 款同类 App，归纳出查看伙伴状态、回顾互动、探索玩法和远程看家四类首屏任务。" loading="lazy" decoding="async"></div>
-  <div class="board" id="p13"><img width="3200" height="1800" src="../../assets/pandora/05.webp?v=20261222-ce895031" srcset="../../assets/pandora/small/05.webp?v=20261222-ce895031 1600w, ../../assets/pandora/05.webp?v=20261222-ce895031 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="哪版更突出 Ani？100 票模拟问卷中，侧边入口占 56%，底部面板占 26%，卡片平铺占 18%。" loading="lazy" decoding="async"></div>
-  <div class="board" id="p14"><img width="3200" height="1800" src="../../assets/pandora/06.webp?v=20261221-flow" srcset="../../assets/pandora/small/06.webp?v=20261221-flow 1600w, ../../assets/pandora/06.webp?v=20261221-flow 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="哪版更容易找到遥控？每版模拟 50 次首击，侧边入口命中率 88%，底部面板 76%，卡片平铺 68%。" loading="lazy" decoding="async"></div>
-  <div class="board" id="p15"><img width="3200" height="1800" src="../../assets/pandora/15.webp?v=20261222" srcset="../../assets/pandora/small/15.webp?v=20261222 1600w, ../../assets/pandora/15.webp?v=20261222 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="回到家，选定跟随对象。人停下时 Ani 切换到陪伴模式，暂停和结束键保留在原位。" loading="lazy" decoding="async"></div>
-  <div class="board" id="p16"><img width="3200" height="1800" src="../../assets/pandora/16.webp?v=20261221" srcset="../../assets/pandora/small/16.webp?v=20261221 1600w, ../../assets/pandora/16.webp?v=20261221 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="眼屏上的六种情绪。眼屏依次演示愉悦、悲伤、愤怒、惊讶、恐惧和厌恶，每种情绪分弱、中、强三档。" loading="lazy" decoding="async"><span class="ani-eye-panel" aria-hidden="true"><img class="ani-base" alt="" width="3200" height="1800" loading="lazy" decoding="async" src="../../assets/pandora/eyes-base.webp"><video class="ani-eyes" src="../../assets/pandora/ani-eyes.mp4" muted playsinline loop preload="none"></video></span></div>
-  <div class="board illustrated" id="p17">
-    <img width="3200" height="1800" src="../../assets/pandora/17.webp?v=20261221-flow" srcset="../../assets/pandora/small/17.webp?v=20261221-flow 1600w, ../../assets/pandora/17.webp?v=20261221-flow 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="双人拔河，由 Ani 发令。眼屏倒数、语音提示，断连时暂停，双方确认后重新倒数。" loading="lazy" decoding="async">
-    <img class="artwork" width="3200" height="1800" src="../../assets/pandora/17.webp?v=20261221-flow" srcset="../../assets/pandora/small/17.webp?v=20261221-flow 1600w, ../../assets/pandora/17.webp?v=20261221-flow 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="" aria-hidden="true" loading="lazy" decoding="async">
-  </div>
-  <div class="board" id="p18"><img width="3200" height="1800" src="../../assets/pandora/18.webp?v=20261221-flow" srcset="../../assets/pandora/small/18.webp?v=20261221-flow 1600w, ../../assets/pandora/18.webp?v=20261221-flow 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="两个月完成 App 交互框架。原型标明确认出发、途中断连和取消接管时的交互规则，研发可在 UI 定稿前开工。" loading="lazy" decoding="async"></div>
-  <div class="board" id="p19"><img width="3200" height="1800" src="../../assets/pandora/19.webp?v=20261221-book" srcset="../../assets/pandora/small/19.webp?v=20261221-book 1600w, ../../assets/pandora/19.webp?v=20261221-book 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="Pandora App 界面总览，展示首页、地图导航、双人拔河、室内守护、答案之书、个人中心和设备设置等界面。" loading="lazy" decoding="async"></div>
-  <div class="board" id="p20"><img width="3200" height="1800" src="../../assets/pandora/20.webp?v=20261221" srcset="../../assets/pandora/small/20.webp?v=20261221 1600w, ../../assets/pandora/20.webp?v=20261221 3200w" sizes="(max-width: 780px) 92vw, 3200px" alt="Hi, I’m Ani。2.5 秒开屏动效，Ani 从花丛里探头。" loading="lazy" decoding="async"><img width="648" height="1404" src="../../assets/pandora/ani-screen.webp" srcset="../../assets/pandora/small/ani-screen.webp 432w, ../../assets/pandora/ani-screen.webp 648w" sizes="23.21vw" alt="" class="screen" loading="lazy" decoding="async"></div>
+  <div class="board" id="p01" data-label="Pandora"><img width="1600" height="1060" src="../../assets/pandora/story/01.webp" alt="Pandora，陪伴机器狗 Ani 的配套 App。周东霖负责产品架构与交互设计。" fetchpriority="high" decoding="async"></div>
+  <div class="board" id="p02" data-label="认识 Ani"><img width="1600" height="1060" src="../../assets/pandora/story/02.webp" alt="Ani 会陪人散步，也会独自探索房间。离开视线后，可以用 Pandora 查看它的位置。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p03" data-label="去书房的指令"><img width="1600" height="1264" src="../../assets/pandora/story/03.webp" alt="点了「去书房」，Ani 出发了吗？指令已发送和机器狗已出发是两种不同的状态。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p04" data-label="照看、委托与接管"><img width="1600" height="952" src="../../assets/pandora/story/04.webp" alt="在首页查看 Ani 的状态，选好书房让它自己走，遇到障碍再手动绕行。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p05" data-label="评论里的操作障碍"><img width="1600" height="746" src="../../assets/pandora/story/05.webp" alt="美区 App Store 三款同类产品的 30 条评论中，13 条涉及连接、共享或操控问题，3 条提到远程操控。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p06" data-label="从发送指令到出发"><img width="1600" height="1090" src="../../assets/pandora/story/06.webp" alt="地图显示从客厅到书房的路线。等待回应时可以取消，确认出发后可以暂停，停稳后可选下一站。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p07" data-label="断连时的最后位置"><img width="1600" height="1000" src="../../assets/pandora/story/07.webp" alt="断连时只保留最后已知位置，不能据此判断 Ani 已到达。重连后先同步位置和进度。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p08" data-label="功能期望评分"><img width="1600" height="924" src="../../assets/pandora/story/08.webp" alt="78 位 AIBO 用户的功能期望均分，满分 9 分。查看状态 7.3 分，查看画面 7.1 分，远程控制 5.3 分。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p09" data-label="从观看到接管"><img width="1600" height="1510" src="../../assets/pandora/story/09.webp" alt="首次进入遥控只查看实时画面，再点一次申请接管。Ani 就绪后，左摇杆控制移动，右摇杆控制转向。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p10" data-label="横屏取景范围"><img width="1600" height="860" src="../../assets/pandora/story/10.webp" alt="悬浮操作、侧栏分区与双窗并列的取景范围对比。悬浮控件保留完整视野，手指操作时会短暂遮住局部。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p11" data-label="站起前的确认"><img width="1600" height="978" src="../../assets/pandora/story/11.webp" alt="遥控前确认 Ani 头顶无遮挡、周围空间充足、地面平稳。起身时取消接管，摇杆不会出现。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p12" data-label="急停与恢复"><img width="1600" height="828" src="../../assets/pandora/story/12.webp" alt="急停锁定摇杆，保留实时画面。手机急停在首页恢复，机身急停需手动复位，自检通过后等待新指令。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p13" data-label="四种首页任务"><img width="1600" height="956" src="../../assets/pandora/story/13.webp" alt="9 款同类 App 的首页任务分为查看伙伴状态、回顾互动、探索玩法和远程看家。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p14" data-label="三种布局的模拟对比"><img width="1600" height="1224" src="../../assets/pandora/story/14.webp" alt="卡片平铺、侧边入口、底部面板的模拟问卷得票占比分别为 18%、56%、26%，共 100 票。模拟首击命中率分别为 68%、88%、76%，每版 50 次。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p15" data-label="遥控入口首击对比"><img width="1600" height="1112" src="../../assets/pandora/story/15.webp" alt="模拟首击测试中，侧边入口命中 44 次，底部面板命中 38 次，每版 50 次，侧边入口高 12 个百分点。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p16" data-label="室内守护"><img width="1600" height="1320" src="../../assets/pandora/story/16.webp" alt="点选要陪伴的家人。家人停下时，Ani 留在身旁，待家人起身且前方通畅时再跟上。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p17" data-label="眼屏上的六种情绪"><img width="1600" height="1152" src="../../assets/pandora/story/17.webp" alt="Ani 用眼睛表达愉悦、悲伤、愤怒、惊讶、恐惧和厌恶，每种情绪分为弱、中、强三档。" loading="lazy" decoding="async"><span class="ani-eye-panel" aria-hidden="true"><img class="ani-base" width="1600" height="1152" src="../../assets/pandora/story/17.webp" alt="" loading="lazy" decoding="async"><video class="ani-eyes" width="854" height="534" src="../../assets/pandora/ani-eyes.mp4" muted playsinline loop preload="none"></video></span></div>
+  <div class="board" id="p18" data-label="双人拔河发令"><img width="1600" height="1084" src="../../assets/pandora/story/18.webp" alt="蓝方拿右耳柄，红方拿左耳柄。Ani 通过眼屏倒计时和语音同步发令。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p19" data-label="双人拔河暂停"><img width="1600" height="960" src="../../assets/pandora/story/19.webp" alt="一侧耳柄断连，双方同时暂停。重新连接后，两人各按一次耳柄按钮，听到发令再继续。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p20" data-label="原型里的操作规则"><img width="1600" height="1176" src="../../assets/pandora/story/20.webp" alt="两个月内交付交互框架。原型写明出发确认、途中断连和取消接管时的处理方式。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p21" data-label="App 界面选集"><img width="1600" height="1416" src="../../assets/pandora/story/21.webp" alt="Pandora 界面选集，涵盖首页、地图导航、室内守护、互动游戏、答案之书、个人中心和设备设置。" loading="lazy" decoding="async"></div>
+  <div class="board" id="p22" data-label="花丛里的问候"><img width="1600" height="1080" src="../../assets/pandora/story/22.webp" alt="Hi, I’m Ani. 2.5 秒的开屏动画中，Ani 从花丛里探出头来。" loading="lazy" decoding="async"><img class="screen" width="648" height="1404" src="../../assets/pandora/ani-screen.webp" alt="" loading="lazy" decoding="async"></div>
 </main>
 <script defer src="../../assets/pandora/reader.js?v=6" integrity="sha384-akUi6B2DqXK+z1OIk9cj5dTcOFiHYhUgeHsW9K931hZKUrGn3cpQf1WHlmkdHg1i"></script>
 </body>
