@@ -61,3 +61,49 @@ body { margin: 0; }
 }
 #reader.long-form > .board:first-of-type > img { border-radius: 3.75cqw 3.75cqw 0 0; }
 #reader.long-form > .board:last-of-type > img { border-radius: 0 0 3.75cqw 3.75cqw; }
+
+/* Set the palette once per project, before the first image loads. */
+:root[data-reader-theme="light"] {
+  color-scheme: only light;
+  --reader-ink: #303540;
+  --reader-control: rgb(255 255 255 / 90%);
+  --reader-line: rgb(35 44 67 / 14%);
+  color: var(--reader-ink);
+  background: #f5f6f9;
+}
+[data-reader-theme="light"] #reader,
+[data-reader-theme="light"] #reader::backdrop { background: #f5f6f9; }
+/* Keep the stage transparent for the existing shared-image transition. */
+[data-reader-theme="light"] .ani-deck::backdrop { background: #e9ecf2; }
+[data-reader-theme="light"] .ani-deck { color: var(--reader-ink); }
+[data-reader-theme="light"] #back,
+[data-reader-theme="light"] #reader .ani-deck > button:not([data-action=close]),
+[data-reader-theme="light"] #reader .ani-deck > button[data-action=close] svg {
+  background: var(--reader-control);
+  color: var(--reader-ink);
+  box-shadow: inset 0 0 0 1px var(--reader-line);
+}
+[data-reader-theme="light"] .ani-deck > button[data-action=close] path { stroke: var(--reader-ink); }
+[data-reader-theme="light"] #reader :is(#back, .board, .ani-deck > button):focus-visible { outline-color: #465576; }
+@media (hover:hover) {
+  [data-reader-theme="light"] :is(#back, .ani-deck > button):hover {
+    --reader-control: white;
+    --reader-line: rgb(35 44 67 / 32%);
+  }
+}
+
+/* The preview toolbar stays readable on light margins and dark artwork. */
+[data-reader-theme="light"] dialog[open] .frame-strip:not([hidden]) {
+  background: rgb(250 251 253 / 96%);
+  color: var(--reader-ink);
+  border-color: var(--reader-line);
+  box-shadow: 0 4px 20px rgb(35 44 67 / 12%);
+}
+[data-reader-theme="light"] .frame-count { border-color: var(--reader-line); }
+[data-reader-theme="light"] .frame-tile > span {
+  background: #e2e6ee;
+  box-shadow: 0 0 0 1px var(--reader-line);
+}
+[data-reader-theme="light"] .frame-tile:is([aria-current=true],:focus-visible) > span {
+  outline-color: var(--reader-ink);
+}
