@@ -1,0 +1,97 @@
+/* Use the space already reserved between the masthead and display type. */
+.page[page-url="big-title"]:has(.index-space) .page-content {
+  flex-direction: column;
+  align-items: stretch;
+  padding-inline: var(--pad);
+}
+.index-space + bodycopy { width: calc(100% - 1.5 * var(--pad)); flex: none; }
+.index-space {
+  flex: 1 0 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  container: index-space / size;
+}
+.project-index {
+  width: 41.22%;
+  min-width: min(100%,480px);
+  font: 400 clamp(13px,1.1rem,20px)/1.1 var(--sans);
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+.project-index a { color: inherit; text-decoration: none; }
+.index-strip {
+  container-type: inline-size;
+  position: relative;
+  overflow: clip;
+  height: 12vh;
+  height: clamp(66px, min(15svh, 22cqw, calc(100cqh - 5.4rem)), 216px);
+}
+@container index-space (max-height: 123px) {
+  .project-index { display: none; }
+}
+@media (orientation:portrait) {
+  .project-index { width: 100%; }
+  .index-strip { height: clamp(80px, min(34cqw, 17svh, calc(100cqh - 4rem)), 216px); }
+}
+/* The next frame covers the previous one. Move both frames and images
+   by translation so that the product never stretches as the strip opens. */
+.index-frames {
+  --step: 7.3cqw;
+  --room: calc(100cqw - 10 * var(--step));
+  --gutter: clamp(4px, .76cqw, 9px);
+  position: relative;
+  height: 100%;
+}
+@container (max-width: 535px) {
+  .index-frames { --step: 8.65cqw; --gutter: 3px; }
+}
+.index-frames a {
+  position:absolute; top:0; left:calc(var(--i) * var(--step));
+  width:calc(var(--step) + var(--room)); height:100%;
+  background:var(--paper); overflow:hidden;
+  user-select:none; -webkit-user-drag:none;
+}
+.index-frames a + a { padding-left:var(--gutter); }
+.index-frames a:focus-visible { outline:2px solid white; outline-offset:-2px; }
+.index-frames .is-selected ~ a { transform:translateX(var(--room)); }
+.index-frames img {
+  display:block; width:100%; height:100%; object-fit:cover;
+  object-position:calc(100% * var(--focus)) 32%;
+  opacity:.76;
+  transform:translateX(calc(-1 * var(--focus) * var(--room)));
+  pointer-events:none; -webkit-user-drag:none;
+}
+.index-frames .is-selected img { transform:none; opacity:1; }
+.index-caption {
+  display:flex; width:100%; min-height:44px; gap:.9em;
+  align-items:center; margin-bottom:-.65em;
+}
+.index-count { opacity:.64; font-variant-numeric:tabular-nums; }
+.index-caption svg { width:1.15em; height:1.15em; margin-left:auto; flex:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .index-frames a,.index-frames img {
+    transition: transform .29s cubic-bezier(.23,1,.32,1), opacity .22s;
+  }
+  .index-caption svg { transition: transform .25s cubic-bezier(.23,1,.32,1); }
+  .index-caption:is(:hover,:focus-visible) svg { transform:translate(2px,2px); }
+}
+@supports not (container-type:size) {
+  .index-space { flex:1 0 auto; padding-block:1rem; }
+  .index-frames { display:flex; gap:5px; }
+  .index-frames a { position:static; flex:1; padding:0; }
+  .index-frames .is-selected { flex:4; }
+}
+
+/* A small, pointer-transparent overlay inside the current top layer. */
+.detail-loupe {
+  position:fixed; inset:0 auto auto 0; z-index:100;
+  box-sizing:content-box; display:block; pointer-events:none; user-select:none;
+  border-radius:50%; background:#191919;
+  box-shadow:0 0 0 1px rgb(255 255 255 / .85),0 0 0 2px rgb(0 0 0 / .15),
+             0 6px 24px rgb(0 0 0 / .3);
+}
+html.inspecting, html.inspecting * { cursor:none !important; }
+html.inspecting dialog :is(.frame-strip,button[data-action="prev"],button[data-action="next"]) {
+  visibility:hidden; pointer-events:none;
+}
