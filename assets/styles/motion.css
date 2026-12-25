@@ -1,55 +1,102 @@
 /* Preserve the original gap before the detail arrow in the flex link. */
 .ani-interview .detail-tip { white-space: pre; }
 @media (prefers-reduced-motion: no-preference) {
-  /* The four columns open in the pauses between the three lines. A first
-     scroll, restored session or anchor navigation ends the whole sequence. */
-  body.home:not(:has(h1.has-settled)) .pinned-top column-unit {
-    animation: masthead-in .51s cubic-bezier(.22,.68,.24,1) var(--at,0ms) backwards;
+  /* The letters keep their normal inline shaping. The stagger advances
+     through each word while its baseline settles as a single line. */
+  body.home {
+    --intro-speed: 1;
+    --lift: .17em;
   }
-  .pinned-top column-unit[slot="1"] { --at: 94ms; }
-  .pinned-top column-unit[slot="2"] { --at: 188ms; }
-  .pinned-top column-unit[slot="3"] { --at: 282ms; }
+  body.home:not(:has(h1.has-settled)) .pinned-top column-unit {
+    animation: masthead-in calc(.74s * var(--intro-speed)) cubic-bezier(.24,.61,.28,1)
+      calc(var(--at,0ms) * var(--intro-speed)) backwards;
+  }
+  .pinned-top column-unit[slot="1"] { --at: 185ms; }
+  .pinned-top column-unit[slot="2"] { --at: 370ms; }
+  .pinned-top column-unit[slot="3"] { --at: 555ms; }
   @keyframes masthead-in {
     0%, 100% {
-      mask-image:linear-gradient(90deg,black 33.33%,transparent 66.67%);
-      mask-size:310% 100%;
-      mask-repeat:no-repeat;
+      mask-image: linear-gradient(90deg,black 33.33%,transparent 66.67%);
+      mask-size: 310% 100%;
+      mask-repeat: no-repeat;
     }
-    from { opacity:0; transform:translateY(.29rem); mask-position:99% 50%; }
+    from { opacity:0; transform:translateY(.66rem); mask-position:99% 50%; }
     to { opacity:1; transform:none; mask-position:0% 50%; }
   }
-
-  /* The glyphs are inline. The full line is measured from the first frame,
-     including the spaces and the original responsive horizontal scale. */
-  h1[uses]:not(.has-settled) .title-line {
+  h1[uses] .title-line {
     display:inline-block;
-    --at:48ms;
-    --step:28ms;
-    animation: line-settle .59s cubic-bezier(.19,.76,.2,1) var(--at) backwards;
+    --at:110ms;
+    --step:54ms;
+    --depth:-20svh;
+    animation: var(--opening,line-settle) calc(.78s * var(--intro-speed,1))
+      cubic-bezier(.18,.72,.18,1) calc(var(--at) * var(--intro-speed,1)) backwards;
   }
-  h1[uses]:not(.has-settled) .title-line:nth-of-type(2) { --at:154ms; --step:20ms; }
-  h1[uses]:not(.has-settled) .title-line:nth-of-type(3) { --at:292ms; --step:25ms; }
+  h1[uses] .title-line:nth-of-type(2) { --at:490ms; --step:36ms; --depth:-10svh; }
+  h1[uses] .title-line:nth-of-type(3) { --at:1010ms; --step:48ms; --depth:0px; }
+  h1[uses].has-settled { --opening:none; }
   h1[uses]:not(.has-settled) .title-line > span {
-    animation: letter-in .39s cubic-bezier(.26,.57,.23,1) backwards;
-    animation-delay:calc(var(--at) + var(--i) * var(--step));
+    animation: letter-in calc(.31s * var(--intro-speed,1)) cubic-bezier(.24,.52,.28,1) backwards;
+    animation-delay:calc((var(--at) + var(--i) * var(--step)) * var(--intro-speed,1));
   }
-  @media (pointer:coarse), (max-width:700px) {
-    h1[uses]:not(.has-settled) .title-line > span {
-      animation-duration:.32s;
-      animation-delay:calc((var(--at) + var(--i) * var(--step)) * .7);
-    }
-    body.home:not(:has(h1.has-settled)) .pinned-top column-unit {
-      animation-duration:.42s;
-      animation-delay:calc(var(--at,0ms) * .7);
-    }
+  body.home:has(h1.intro-paused) :is(.pinned-top column-unit, .title-line, .title-line > span) {
+    animation-play-state:paused;
   }
   @keyframes line-settle {
-    from { transform:translateY(.058em); }
+    from { transform:translateY(var(--lift,.17em)); }
     to { transform:none; }
   }
   @keyframes letter-in {
     from { opacity:0; }
     to { opacity:1; }
+  }
+  @media (pointer:coarse), (max-width:700px) {
+    body.home { --intro-speed:.76; --lift:.13em; }
+    h1[uses] .title-line:first-of-type { --depth:-8svh; }
+    h1[uses] .title-line:nth-of-type(2) { --depth:-4svh; }
+  }
+  /* The time-based intro uses transform, the scroll track uses translate.
+     The last baseline stays locked to the first project. */
+  @supports (animation-timeline:scroll(root block)) and (animation-range:0px 100svh) {
+    h1[uses] .title-line:not(:last-of-type) {
+      animation-name: var(--opening,line-settle), title-depth;
+      animation-duration: calc(.78s * var(--intro-speed,1)), auto;
+      animation-delay: calc(var(--at) * var(--intro-speed,1)), 0s;
+      animation-timing-function: cubic-bezier(.18,.72,.18,1), linear;
+      animation-fill-mode: backwards, both;
+      animation-timeline: auto, scroll(root block);
+      animation-range: normal, 0px 100svh;
+    }
+    @keyframes title-depth {
+      from { translate:none; }
+      to { translate:0 var(--depth); }
+    }
+  }
+
+  /* The fixed rail clips the moving photo. At entry the unused bottom edge
+     is outside the viewport; at exit the same holds for the top. A neutral
+     middle preserves the complete image, with no permanent crop or zoom. */
+  @supports (view-timeline-name:--cover) and (animation-range:entry 0% entry 78%) {
+    .lead-gallery {
+      view-timeline-name:--cover;
+      --distance:min(13%,96px);
+    }
+    .lead-gallery > media-item:not([hidden]) {
+      animation: cover-enter linear, cover-exit linear;
+      animation-duration:auto;
+      animation-timeline:--cover;
+      animation-range:entry 0% entry 78%, exit 22% exit 100%;
+    }
+    @keyframes cover-enter {
+      from { translate:0 calc(-1 * var(--distance)); }
+      to { translate:none; }
+    }
+    @keyframes cover-exit {
+      from { translate:none; }
+      to { translate:0 var(--distance); }
+    }
+    @media (pointer:coarse), (max-width:700px) {
+      .lead-gallery { --distance:min(9%,38px); }
+    }
   }
 
   /* A view timeline has no pending/hidden state. Even a fast anchor jump
@@ -73,8 +120,15 @@
       --edge-opacity:.92;
     }
     .page hr + column-set > column-unit {
-      --edge-opacity:.64;
-      --edge-shift:clamp(3px,.68vh,7px);
+      --edge-opacity:.42;
+      --edge-shift:clamp(8px,1.65vh,18px);
+      --travel:min(17vh,150px);
+    }
+    .page hr + column-set > column-unit:nth-child(2) {
+      --travel:min(21vh,190px);
+    }
+    .page hr + column-set > column-unit:nth-child(3) {
+      --travel:min(25vh,230px);
     }
     @keyframes arrive {
       from { opacity:var(--edge-opacity,.8); translate:0 var(--edge-shift,0px); }

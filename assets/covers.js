@@ -4,12 +4,37 @@
   const reduce=matchMedia('(prefers-reduced-motion: reduce)');
   const title=document.querySelector('h1[uses="fit-text"]');
   if(title){
-    function settle(){ title.classList.add('has-settled'); }
-    if(location.hash || scrollY || reduce.matches || document.hidden ||
+    const header=document.querySelector('.pinned-top');
+    function settle(){
+      title.classList.remove('intro-paused');
+      title.classList.add('has-settled');
+      window.removeEventListener('scroll',onScroll);
+    }
+    function onScroll(){
+      if(scrollY<=1)return;
+      window.removeEventListener('scroll',onScroll);
+      // Let a small early wheel movement finish the type instead of cutting
+      // it off. Never speed up the independent, reversible scroll track.
+      if(scrollY>innerHeight*.35 || !title.getAnimations)return settle();
+      for(const group of [title,header]){
+        for(const a of group?.getAnimations({subtree:true}) || []){
+          if(a.animationName==='letter-in' || a.animationName==='masthead-in' ||
+             a.animationName==='line-settle')a.playbackRate=5;
+        }
+      }
+      setTimeout(settle,370);
+    }
+    if(location.hash || scrollY>1 || reduce.matches ||
         performance.getEntriesByType('navigation')[0]?.type==='back_forward')settle();
-    window.addEventListener('scroll',settle,{once:true,passive:true});
-    window.addEventListener('pagehide',settle,{once:true});
-    reduce.addEventListener('change',settle,{once:true});
+    else {
+      if(document.hidden){
+        title.classList.add('intro-paused');
+        document.addEventListener('visibilitychange',()=>title.classList.remove('intro-paused'),{once:true});
+      }
+      window.addEventListener('scroll',onScroll,{passive:true});
+      window.addEventListener('pagehide',settle,{once:true});
+      reduce.addEventListener('change',settle,{once:true});
+    }
   }
 
   // Only the lead photograph moves, inside the existing crop. The controls,
@@ -17,6 +42,7 @@
   const covers=Array.from(document.querySelectorAll('.page[page-url^="project-"],.page[page-url="pandora"]'),
     page=>page.querySelector('gallery-slideshow')).filter(Boolean);
   if(!covers.length)return;
+  for(const gallery of covers)gallery.classList.add('lead-gallery');
   window.PortfolioMotion?.onDesktop?.('gsap',gsap=>{
     const controller=new AbortController();
     const options={passive:true,signal:controller.signal};
