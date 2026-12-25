@@ -82,6 +82,10 @@
   }
   let index, opener, canvas, press, suppress = false;
   const navigation = window.SlideCache?.navigation();
+  const selectFrame=motion.filmstrip?.(dialog,(delta,animate)=>{
+    navigation?.cancel();
+    if(delta)turn(delta,animate?Math.sign(delta):0);
+  });
   function turn(delta, direction=0) {
     if (navigation) navigation.move(items,index,delta,!reader,show,direction);
     else show(index+delta,direction);
@@ -132,6 +136,7 @@
       }
     }
     stage.replaceChildren(canvas);
+    selectFrame?.(items,index);
     motion.turn(canvas,direction);
     window.SlideCache?.preview(items,index,!reader);
     stage.scrollTo(0,0);

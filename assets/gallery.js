@@ -178,7 +178,7 @@
     window.addEventListener('hashchange', revealLinkedBoard);
   }
 
-  let viewer,stage,caption,prev,next,close,group=[],index=0,opener,restoreOverflow='';
+  let viewer,stage,selectFrame,caption,prev,next,close,group=[],index=0,opener,restoreOverflow='';
   const navigation=window.SlideCache?.navigation();
   function turn(delta, direction=0) {
     if(navigation) navigation.move(group,index,delta,true,showSlide,direction);
@@ -225,6 +225,7 @@
       });
     }
     stage.appendChild(full);motion.turn(full,dir);
+    selectFrame?.(group,index);
     window.SlideCache?.preview(group,index,true);
     if(full.tagName==='VIDEO' && !reduceMotion.matches)full.play().catch(()=>{});
     caption.textContent=item.querySelector('figcaption')?.textContent.trim()||'';
@@ -260,6 +261,10 @@
     prev=button('prev','上一张'); next=button('next','下一张'); close=button('close','关闭预览');
     viewer.append(stage,caption,prev,next,close);document.body.append(viewer);
     bindEdgeNavigation(viewer);
+    selectFrame=motion.filmstrip?.(viewer,(delta,animate)=>{
+      navigation?.cancel();
+      if(delta)turn(delta,animate?Math.sign(delta):0);
+    });
     prev.onclick=e=>turn(-1,e.detail?-1:0);next.onclick=e=>turn(1,e.detail?1:0);close.onclick=dismiss;
     viewer.addEventListener('click',e=>{if(e.target===viewer||e.target===stage)dismiss(e);});
     viewer.addEventListener('keydown',e=>{

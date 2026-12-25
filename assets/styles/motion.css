@@ -183,3 +183,144 @@ gallery-slideshow .ani-art, gallery-slideshow img { -webkit-user-drag:none; }
 gallery-slideshow.dragging, gallery-slideshow.dragging *,
 .ani-stage.dragging, .portfolio-viewer-stage.dragging { cursor:grabbing; user-select:none; }
 gallery-slideshow.dragging > button[data-action] { visibility:hidden; }
+
+/* A local optical surface, never a viewport-sized backdrop filter. */
+.type-lens {
+  position:fixed;
+  top:0; left:0;
+  z-index:4;
+  pointer-events:none;
+  user-select:none;
+  contain:strict;
+}
+.type-lens .lens-optic, .type-lens .lens-optic::before, .type-lens .lens-optic::after {
+  position:absolute;
+  inset:0;
+  border-radius:50%;
+}
+.type-lens .lens-optic {
+  overflow:hidden;
+  isolation:isolate;
+  background:#191919;
+}
+.type-lens .lens-optic::before {
+  content:"";
+  background:#191919;
+}
+.type-lens .lens-print {
+  position:absolute; width:0; height:0;
+  white-space:pre;
+}
+.type-lens .lens-print > span {
+  position:absolute; display:block; transform-origin:0 0;
+}
+.type-lens .lens-print-area {
+  position:absolute; inset:0; overflow:hidden;
+  filter:url(#zdl-glass);
+}
+.type-lens .lens-optic::after {
+  content:"";
+  background:
+    radial-gradient(ellipse 65% 38% at 38% 0%, #ffffff2b, transparent 90%),
+    radial-gradient(circle, transparent 71%, #0001 84%, #0003 93%, #fff2 99%);
+  box-shadow: inset 1px 1.5px 1px #ffffffb8, inset -1px -1px 1.5px #ffffff82,
+    inset 3px 4px 9px #ffffff14, inset 0 -9px 16px #ffffff0a;
+}
+@media (prefers-reduced-motion:reduce), (pointer:coarse), (forced-colors:active) {
+  .type-lens { display:none; }
+}
+
+/* An edge-revealed contact sheet. The hit boxes stay still while the
+   pictures lift and fan above them. A single tab stop serves the whole set. */
+dialog[open] .frame-strip:not([hidden]) {
+  --tile:min(68px,calc((84vw - 108px) / var(--frames)));
+  position:absolute;
+  left:50%;
+  bottom:clamp(14px,2.7vh,30px);
+  z-index:3;
+  width:max-content;
+  display:flex;
+  align-items:center;
+  padding:5px 7px;
+  margin:0;
+  border-radius:13px;
+  border:1px solid rgb(255 255 255 / 18%);
+  background:rgb(24 24 24 / 92%);
+  color:white;
+  box-shadow:0 5px 25px #0004;
+  opacity:0;
+  transform:translate(-50%,0);
+  pointer-events:none;
+}
+dialog[open] .frame-strip:is(.raised,:has(:focus-visible)):not([hidden]) {
+  opacity:1;
+  pointer-events:auto;
+}
+dialog[open] .frame-strip > button.frame-tile {
+  all:unset;
+  box-sizing:border-box;
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:var(--tile);
+  min-height:38px;
+  cursor:pointer;
+}
+.frame-tile > span {
+  display:grid;
+  place-content:center;
+  position:relative;
+  font:500 11px/1 ui-monospace,monospace;
+  overflow:hidden;
+  background:#444;
+  border-radius:5px;
+  width:calc(var(--tile) - 6px);
+  aspect-ratio:1.6;
+  opacity:.68;
+  pointer-events:none;
+  transform-origin:50% 90%;
+  box-shadow:0 0 0 1px #fff1;
+}
+.frame-tile img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.frame-tile.film > span::after {
+  content:""; z-index:1; position:absolute; inset:0; margin:auto;
+  width:9px; height:10px; background:white; clip-path:polygon(6% 0,100% 50%,6% 100%);
+}
+.frame-tile[aria-current=true] > span { opacity:1; outline:1.5px solid white; outline-offset:1px; }
+.frame-tile:is(:hover,:focus-visible) > span { opacity:1; }
+.frame-tile:focus-visible > span { outline:2px solid white; outline-offset:2px; }
+.frame-count {
+  font:500 11px/1 ui-monospace,"SFMono-Regular",monospace;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.02em;
+  padding:4px 6px 4px 12px;
+  margin-left:10px;
+  border-left:1px solid #ffffff40;
+  white-space:nowrap;
+}
+@media (prefers-reduced-motion:no-preference) {
+  dialog[open] .frame-strip:not([hidden]) {
+    transition:opacity .18s ease, translate .27s cubic-bezier(.22,.8,.22,1);
+    translate:0 12px;
+  }
+  dialog[open] .frame-strip:is(.raised,:has(:focus-visible)):not([hidden]) { translate:0 0; }
+  .frame-tile > span { transition:transform .26s cubic-bezier(.2,.8,.24,1),opacity .2s; }
+  .frame-tile[data-near="2"] > span { transform:translateY(-4%) scale(1.02); }
+  .frame-tile[data-near="1"] > span { transform:translateY(-18%) scale(1.14); opacity:.93; }
+  .frame-tile[data-near="0"] > span {
+    transform:translateY(-44%) scale(1.65);
+    box-shadow:0 4px 10px #0007,0 0 0 1px #ffffff80;
+    opacity:1;
+  }
+  .frame-tile[data-near="0"] { z-index:2 !important; }
+  .frame-tile[data-near="1"] { z-index:1 !important; }
+}
+dialog[open]:is(.returning,:has(.is-large,.is-enlarged)) .frame-strip:not([hidden]) { display:none; }
+@media (pointer:coarse), (hover:none), (max-width:759px) {
+  dialog[open] .frame-strip:not([hidden]) { display:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .frame-tile[data-near="0"]::before {
+    content:""; position:absolute; inset:-100% 0 0;
+  }
+}
