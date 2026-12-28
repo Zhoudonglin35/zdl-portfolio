@@ -50,7 +50,6 @@
   border: 0;
   border-radius: clamp(22px,3vw,36px);
   background: linear-gradient(165deg,#fafbf9,#e6f2f8 80%);
-  box-shadow: 0 32px 96px #0d203440;
   overscroll-behavior: contain;
 }
 #departure::backdrop { background: rgb(13 21 34 / 55%); }
@@ -76,7 +75,6 @@ html:has(#departure[open]) { overflow:hidden; }
   border-radius:22px;
   margin:12px 0;
   padding:20px 16px;
-  box-shadow:0 12px 32px -6px #324f701b;
 }
 .dp-card strong { display:block; font-size:clamp(16px,2.2vw,20px); }
 .dp-card small { display:block; margin-top:2px; font-size:13px; color:var(--gray); }
@@ -98,8 +96,8 @@ html:has(#departure[open]) { overflow:hidden; }
   background:linear-gradient(to right,var(--blue) var(--played,0%),#cfdde7 0) center/100% 4px no-repeat;
   accent-color:var(--blue);
 }
-#departure input::-webkit-slider-thumb { appearance:none; background:var(--blue); border:3px solid white; width:20px; height:20px; border-radius:50%; box-shadow:0 2px 5px #263e6c38; }
-#departure input::-moz-range-thumb { background:var(--blue); border:3px solid white; width:16px; height:16px; border-radius:50%; }
+#departure input::-webkit-slider-thumb { appearance:none; background:var(--blue); border:0; width:20px; height:20px; border-radius:50%; }
+#departure input::-moz-range-thumb { background:var(--blue); border:0; width:20px; height:20px; border-radius:50%; }
 .dp-footer { margin-top:4px; }
 #departure .dp-footer p { font-size:14px; }
 #departure .dp-play { flex:none; padding:0 24px; min-height:44px; font:inherit; font-size:15px; font-weight:600; color:white; background:var(--blue); }
