@@ -1,11 +1,11 @@
 /* Pandora's storyboards share a 1600px baseline, not a fixed slide ratio.
    The viewer builds a fresh canvas on open and on every slide change. */
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/01.webp"]) { --art-h: 1060; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/02.webp"]) { --art-h: 1060; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/02.webp"]) { --art-h: 1060; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/03.webp"]) { --art-h: 1264; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/04.webp"]) { --art-h: 952; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/05.webp"]) { --art-h: 746; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/usability.webp"]) { --art-h: 1060; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/usability.webp"]) { --art-h: 1296; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/06.webp"]) { --art-h: 1090; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/07.webp"]) { --art-h: 1000; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/08.webp"]) { --art-h: 924; }
@@ -17,7 +17,7 @@
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/14.webp"]) { --art-h: 1224; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/15.webp"]) { --art-h: 1112; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/16.webp"]) { --art-h: 1320; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/17.webp"]) { --art-h: 1152; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/17.webp"]) { --art-h: 1152; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/18.webp"]) { --art-h: 1084; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/19.webp"]) { --art-h: 960; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/20.webp"]) { --art-h: 1176; }
