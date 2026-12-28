@@ -1,4 +1,4 @@
-/* The control occupies the clear end of slide 6's footer. It is a sibling
+/* The control occupies the clear area below the route explanation. It is a sibling
    of the zoom target, so both actions have independent keyboard focus. */
 .departure-anchor {
   flex: none;
@@ -32,8 +32,8 @@
   background: transparent;
   color: #2d60ad;
   position: absolute;
-  right: calc(6% - .5em);
-  bottom: 4.75cqw;
+  left: calc(53.375% - .5em);
+  bottom: 43.125cqw;
   transform: translateY(50%);
   padding: .25em .5em;
 }
