@@ -5,7 +5,7 @@
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/03.webp"]) { --art-h: 1264; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/04.webp"]) { --art-h: 952; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/05.webp"]) { --art-h: 746; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/usability.webp"]) { --art-h: 984; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/usability.webp"]) { --art-h: 984; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/06.webp"]) { --art-h: 1090; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/07.webp"]) { --art-h: 1000; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/08.webp"]) { --art-h: 924; }
