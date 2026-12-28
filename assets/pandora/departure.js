@@ -27,8 +27,7 @@
     confirmed = arrived;
     status.textContent = arrived ? '已收到 Ani 的出发确认' : '等待 Ani 回应';
     cards[0].querySelector('strong').textContent = arrived ? '已出发' : '指令已发送';
-    cards[1].querySelector('strong').textContent = arrived ? '已出发' : '等待回应';
-    cards[1].querySelector('small').textContent = arrived ? '客厅 → 书房' : '已发送「去书房」。';
+    cards[1].querySelector('strong').textContent = arrived ? '我出发啦' : '等我回应';
     cards[1].querySelector('.dp-action').textContent = arrived ? '暂停' : '取消';
     dialog.classList.toggle('dp-confirmed', arrived);
   }
