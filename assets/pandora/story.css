@@ -1,27 +1,27 @@
 /* Pandora's storyboards share a 1600px baseline, not a fixed slide ratio.
    The viewer builds a fresh canvas on open and on every slide change. */
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/01.webp"]) { --art-h: 1060; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/02.webp"]) { --art-h: 1060; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/03.webp"]) { --art-h: 1264; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/04.webp"]) { --art-h: 952; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/05.webp"]) { --art-h: 746; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/06.webp"]) { --art-h: 1090; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/07.webp"]) { --art-h: 1000; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/08.webp"]) { --art-h: 924; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/09.webp"]) { --art-h: 1510; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/10.webp"]) { --art-h: 860; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/11.webp"]) { --art-h: 978; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/12.webp"]) { --art-h: 828; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/13.webp"]) { --art-h: 956; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/14.webp"]) { --art-h: 1224; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/15.webp"]) { --art-h: 1112; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/16.webp"]) { --art-h: 1320; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/17.webp"]) { --art-h: 1152; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/18.webp"]) { --art-h: 1084; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/19.webp"]) { --art-h: 960; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/20.webp"]) { --art-h: 1176; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/21.webp"]) { --art-h: 1416; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/story/22.webp"]) { --art-h: 1080; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/01.webp"]) { --art-h: 1060; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/02.webp"]) { --art-h: 1060; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/03.webp"]) { --art-h: 1264; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/04.webp"]) { --art-h: 952; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/05.webp"]) { --art-h: 746; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/06.webp"]) { --art-h: 1090; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/07.webp"]) { --art-h: 1000; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/08.webp"]) { --art-h: 924; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/09.webp"]) { --art-h: 1510; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/10.webp"]) { --art-h: 860; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/11.webp"]) { --art-h: 978; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/12.webp"]) { --art-h: 828; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/13.webp"]) { --art-h: 956; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/14.webp"]) { --art-h: 1224; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/15.webp"]) { --art-h: 1112; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/16.webp"]) { --art-h: 1320; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/17.webp"]) { --art-h: 1152; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/18.webp"]) { --art-h: 1084; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/19.webp"]) { --art-h: 960; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/20.webp"]) { --art-h: 1176; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/21.webp"]) { --art-h: 1416; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/22.webp"]) { --art-h: 1080; }
 
 /* Each carousel reserves the height of its opening slide. Fit the other
    boards inside that space without cropping or moving the next project. */
