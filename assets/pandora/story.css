@@ -4,7 +4,7 @@
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/02.webp"]) { --art-h: 1060; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/03.webp"]) { --art-h: 1264; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/04.webp"]) { --art-h: 952; }
-:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src$="/05.webp"]) { --art-h: 746; }
+:is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/05.webp"]) { --art-h: 746; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/usability.webp"]) { --art-h: 984; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/06.webp"]) { --art-h: 1090; }
 :is(.ani-art, .ani-canvas):has(> img[src*="/pandora/story/"][src*="/07.webp"]) { --art-h: 1000; }
@@ -38,7 +38,7 @@
   aspect-ratio: 1600 / var(--art-h);
 }
 .pandora-story .ani-art:focus-visible {
-  outline: 3px solid #396fcb;
+  outline: 3px solid #3c6ee2;
   outline-offset: -3px;
 }
 .pandora-story gallery-grid.ani-index {

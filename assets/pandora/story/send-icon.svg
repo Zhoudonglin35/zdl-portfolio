@@ -23,12 +23,12 @@
 <stop offset="1" stop-color="#65A0D6" stop-opacity="0"/>
 </radialGradient>
 <radialGradient id="paint3_radial_964_147266" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(68.2721 79.7351) scale(39.654 25.8617)">
-<stop stop-color="#396FCB" stop-opacity="0.64"/>
-<stop offset="1" stop-color="#396FCB" stop-opacity="0"/>
+<stop stop-color="#3C6EE2" stop-opacity="0.64"/>
+<stop offset="1" stop-color="#3C6EE2" stop-opacity="0"/>
 </radialGradient>
 <linearGradient id="paint4_linear_964_147266" x1="9.60039" y1="13.1984" x2="5.05562" y2="83.8715" gradientUnits="userSpaceOnUse">
-<stop stop-color="#396FCB"/>
-<stop offset="0.26" stop-color="#396FCB"/>
+<stop stop-color="#3C6EE2"/>
+<stop offset="0.26" stop-color="#3C6EE2"/>
 <stop offset="0.54" stop-color="#65A0D6"/>
 <stop offset="0.78" stop-color="#81B8E1"/>
 <stop offset="1" stop-color="#73EFE6"/>
