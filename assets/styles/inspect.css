@@ -36,14 +36,17 @@
 /* The next frame covers the previous one. Move both frames and images
    by translation so that the product never stretches as the strip opens. */
 .index-frames {
-  --step: 7.3cqw;
-  --room: calc(100cqw - 10 * var(--step));
+  /* Repartition only the folded covers when the project count changes. */
+  --count: 9;
+  --folded: 65.7cqw;
+  --step: calc(var(--folded) / (var(--count) - 1));
+  --room: calc(100cqw - var(--count) * var(--step));
   --gutter: clamp(4px, .76cqw, 9px);
   position: relative;
   height: 100%;
 }
 @container (max-width: 535px) {
-  .index-frames { --step: clamp(25px,7.95cqw,8.65cqw); --gutter: 3px; }
+  .index-frames { --folded: clamp(225px, 71.55cqw, 77.85cqw); --gutter: 3px; }
 }
 .index-frames a {
   position:absolute; top:0; left:calc(var(--i) * var(--step));
