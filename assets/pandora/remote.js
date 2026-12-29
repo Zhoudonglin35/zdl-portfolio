@@ -111,11 +111,15 @@
     const ns = 'http://www.w3.org/2000/svg';
     const ring = document.createElementNS(ns,'svg');
     ring.setAttribute('viewBox','0 0 144 48');
+    ring.setAttribute('preserveAspectRatio','none');
     ring.setAttribute('class','ani-outline');
     ring.setAttribute('aria-hidden','true');
     ring.style.setProperty('--hold-ms',holdMs+'ms');
     const path = document.createElementNS(ns,'path');
-    path.setAttribute('d','M72 3H120a21 21 0 0 1 0 42H24a21 21 0 0 1 0-42Z');
+    // Inset the stroke centre by exactly half its width. Its outer edge follows the pill.
+    const stroke = 2.25, inset = stroke / 2, radius = 24 - inset;
+    ring.setAttribute('stroke-width',stroke);
+    path.setAttribute('d',`M72 ${inset}H120a${radius} ${radius} 0 0 1 0 ${2*radius}H24a${radius} ${radius} 0 0 1 0 ${-2*radius}Z`);
     path.setAttribute('pathLength','1000');
     ring.append(path.cloneNode(),path);
     root.append(ring);

@@ -66,12 +66,13 @@
   display:none; pointer-events:none; position:absolute;
   left:50%; top:85.12821%; transform:translate(-50%,-50%);
   width:17.06161%; height:12.30769%;
-  fill:none; stroke:#94c1fa; stroke-width:2.25; stroke-linecap:round;
+  fill:none; stroke:#94c1fa; stroke-linecap:round;
 }
 .ani-demo.is-holding button.ani-main::before { background-color:rgb(16 53 132 / .085); box-shadow:none }
 .ani-demo.is-holding .ani-outline { display:block }
-.ani-demo .ani-outline path:first-child { stroke:#204599; opacity:.38 }
+.ani-demo .ani-outline path:first-child { stroke:#204599; opacity:.18 }
 .ani-demo.is-holding .ani-outline path:last-child {
+  opacity:.74;
   stroke-dasharray:1000 1000; stroke-dashoffset:1000;
   animation:ani-unlock var(--hold-ms) linear forwards;
 }
