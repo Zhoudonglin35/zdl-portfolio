@@ -284,6 +284,65 @@
     board.tabIndex=-1;
     mount(board,key);
   }
+  // Inactive metrics stay in the original artwork. Keep native zoom, pan and swipes.
+  let metricSerial=0;
+  function mountMetrics(host) {
+    if (!host || host.querySelector('.ani-metrics')) return;
+    const id='turn-metric-'+(++metricSerial);
+    const items=[
+      ['完成率','顺利掉头的比例'],
+      ['耗时','完成掉头所需时间'],
+      ['调向次数','额外修正方向的次数']
+    ];
+    const ring=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    ring.setAttribute('viewBox','0 0 656 240');
+    ring.setAttribute('class','ani-metrics');
+    ring.setAttribute('aria-hidden','true');
+    ring.setAttribute('focusable','false');
+    ring.innerHTML=`
+      <defs>
+        <linearGradient id="${id}-wash" x2="0" y2="1">
+          <stop stop-color="#c8defc" stop-opacity=".46"/>
+          <stop offset="1" stop-color="#e4efff" stop-opacity=".12"/>
+        </linearGradient>
+        <linearGradient id="${id}-edge" x2="0" y2="1">
+          <stop stop-color="#608cd1" stop-opacity=".94"/>
+          <stop offset="1" stop-color="#accaea" stop-opacity=".78"/>
+        </linearGradient>
+      </defs>
+      ${items.map(([title,detail],i)=>`
+        <g class="ani-metric" transform="translate(${120+i*208} 120)">
+          <rect x="-56" y="-20" width="112" height="40" fill="#f9f9f7"/>
+          <circle class="ani-ring" r="119.5" fill="url(#${id}-wash)" stroke="url(#${id}-edge)"/>
+          <circle class="ani-bead" cy="-119.5" r="3" fill="#658fcd"/>
+          <text class="ani-term" y="9">${title}</text>
+          <text class="ani-meaning" y="28">${detail}</text>
+        </g>`).join('')}`;
+    host.append(ring);
+    const groups=ring.querySelectorAll('.ani-metric');
+    let current=null;
+    function highlight(next) {
+      if (current===next) return;
+      current?.classList.remove('is-active');
+      next?.classList.add('is-active');
+      current=next;
+    }
+    function track(event) {
+      if (event.pointerType==='touch' || event.buttons) return highlight(null);
+      const box=ring.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      const x=(event.clientX-box.left)*656/box.width-120;
+      const y=(event.clientY-box.top)*240/box.height-120;
+      // Resolve the two intersecting arcs by distance to their centres.
+      const i=Math.max(0,Math.min(2,Math.round(x/208)));
+      highlight(Math.hypot(x-i*208,y)<=120 ? groups[i] : null);
+    }
+    host.addEventListener('pointermove',track,{passive:true});
+    for (const ev of ['pointerleave','pointercancel','pointerdown','wheel']) {
+      host.addEventListener(ev,()=>highlight(null),{passive:true});
+    }
+  }
+  mountMetrics(document.querySelector('#reader.pandora-story > #p-usability, #p-usability > .ani-art'));
   const stage=document.querySelector('.ani-deck .ani-stage');
   if (!stage) return;
   // Both gallery previews and zoomed reader pages create a fresh canvas on every turn.
@@ -295,6 +354,7 @@
     const url=canvas?.querySelector(':scope > img')?.src || '';
     const match=url.match(/\/pandora\/story\/(?:hd\/)?(09|12)\.webp(?:\?|$)/);
     if (match) mount(canvas,match[1]);
+    if (/\/pandora\/story\/(?:hd\/)?usability\.webp(?:\?|$)/.test(url)) mountMetrics(canvas);
   }
   new MutationObserver(update).observe(stage,{childList:true});
   update();

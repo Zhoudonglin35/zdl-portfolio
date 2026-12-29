@@ -86,3 +86,37 @@
   .ani-demo button.ani-pad::before,.ani-demo button.ani-pad::after { transition:none }
   .ani-demo.is-holding .ani-outline path:last-child { animation-timing-function:steps(10) }
 }
+
+/* Retest metrics, in the original 1600 × 1296 coordinate system. */
+#p-usability > .ani-art { position:relative }
+.ani-metrics {
+  position:absolute; z-index:1; left:6%; top:76.54321%;
+  width:41%; height:18.518519%; overflow:visible; display:block;
+  pointer-events:none; user-select:none; -webkit-user-select:none;
+  --ease-metric:cubic-bezier(.22,.72,.24,1);
+}
+.ani-metrics .ani-metric {
+  visibility:hidden; transition:visibility 0s .28s;
+}
+.ani-metrics .ani-metric.is-active { visibility:visible; transition-delay:0s }
+.ani-metrics .ani-ring, .ani-metrics .ani-meaning, .ani-metrics .ani-bead {
+  opacity:0; transition:opacity .22s ease, transform .32s var(--ease-metric);
+}
+.ani-metrics .ani-bead { transform:rotate(18deg) }
+.ani-metrics text {
+  text-anchor:middle; font:600 24px 'PingFang SC','Noto Sans CJK SC','Microsoft YaHei',sans-serif;
+  letter-spacing:normal; fill:#16191e;
+}
+.ani-metrics .ani-term {
+  transition:transform .28s var(--ease-metric),fill .24s ease;
+}
+.ani-metrics .ani-meaning {
+  font-size:16px; font-weight:400; fill:#536782; transform:translateY(7px);
+}
+.ani-metrics .is-active .ani-ring { opacity:1 }
+.ani-metrics .is-active .ani-term { transform:translateY(-16px); fill:#27497b; transition-duration:.32s }
+.ani-metrics .is-active .ani-meaning { opacity:1; transform:translateY(0); transition-delay:35ms }
+.ani-metrics .is-active .ani-bead { opacity:1; transform:rotate(28deg) }
+@media (prefers-reduced-motion:reduce) {
+  .ani-metrics .ani-metric, .ani-metrics .ani-metric > * { transition:none !important }
+}
