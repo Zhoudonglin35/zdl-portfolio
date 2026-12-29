@@ -12,20 +12,67 @@
     drive: ['结束遥控', '遥控中。双摇杆已显示，点右侧红色按钮可急停。'],
     locked: ['长按解除', '已急停。请先确认环境安全，按住一秒解除。提前松开可取消。'],
     check: ['正在自检', '正在自检，摇杆保持锁定。'],
-    ready: ['结束遥控', '急停已解除。Ani 原地等待新指令。']
+    ready: ['结束遥控', '急停已解除。Ani 原地等待新指令。'],
+    standby: ['单击急停', '急停已解除。Ani 原地等待新指令。单击可再次急停。']
   };
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  // Design coordinates within the 844 × 390 camera. Only the four glass controls move.
+  // name, x, y, diameter, initial x, duration and stagger (ms)
+  const controls = [
+    ['direction',30,222,144,-156,500,0],
+    ['rotation',670,222,144,856,500,0],
+    ['paw',770,82,46,886,424,44],
+    ['stop',770,146,46,850,400,0]
+  ];
+  // Unit-mass spring (k=340, c=28) matches the source prototype. One subtle overshoot.
+  const spring = Array.from({length:33},(_,i)=>{
+    const t = i/64;
+    return i===32 ? 0 : Math.exp(-14*t)*(Math.cos(12*t)+14/12*Math.sin(12*t));
+  });
   const frames = new Map();
   function load(mode) {
     if (!frames.has(mode)) {
       const image = new Image();
       image.decoding = 'async';
-      image.src = new URL(mode+'.webp?v=2', asset).href;
+      image.src = new URL(mode+(mode.startsWith('enter-')?'.png?v=1':'.webp?v=2'), asset).href;
       frames.set(mode, image.decode().then(() => image).catch(() => {
         frames.delete(mode);
         return null;
       }));
     }
     return frames.get(mode);
+  }
+  function parts() {
+    return Promise.all([load('look'), ...controls.map(([name])=>load('enter-'+name))]);
+  }
+  function flyIn(next, layers, stop) {
+    const stage = document.createElement('span');
+    stage.className='ani-entry';
+    stage.setAttribute('aria-hidden','true');
+    stage.style.backgroundImage='url("'+layers[0].src+'")';
+    const fixed=document.createElement('span');
+    fixed.className='ani-toolbar';
+    fixed.style.backgroundImage=next.style.backgroundImage;
+    stage.append(fixed);
+    next.append(stage);
+    fixed.animate([{opacity:0},{opacity:1}],{duration:130,easing:'ease-out'});
+    controls.forEach(([name,x,y,d,start,duration,delay],i)=>{
+      const el = document.createElement('span');
+      el.className='ani-fly ani-fly-'+name;
+      Object.assign(el.style,{
+        left:x/844*100+'%',top:y/390*100+'%',width:d/844*100+'%',height:d/390*100+'%',
+        backgroundImage:'url("'+layers[i+1].src+'")'
+      });
+      if (name==='stop') el.addEventListener('pointerdown',e=>{
+        if (e.isPrimary && e.button===0) { e.preventDefault(); stop.click(); }
+      });
+      stage.append(el);
+      el.animate(spring.map(v=>({transform:'translate3d('+((start-x)*100/d*v)+'%,0,0)'})),
+        {duration,delay,fill:'both',easing:'linear'});
+    });
+    // Fade to the pixel-matched static frame and free all temporary compositing layers.
+    const settle=stage.animate([{opacity:1},{opacity:0}],{delay:510,duration:110,fill:'forwards'});
+    settle.onfinish=()=>stage.remove();
   }
   const mounted = new Map();
   const memories = new Map();
@@ -40,7 +87,7 @@
     for (const view of mounted.values()) if (view.key === key) view.show(mode);
     // A fixed delay depicts the response in this mock-up only. No previous movement is replayed.
     if (mode === 'check') setTimeout(() => {
-      if (state.mode === 'check') change(key,'ready');
+      if (state.mode === 'check') change(key,key==='12'?'standby':'ready');
     }, checkMs);
   }
   function mount(host, key) {
@@ -87,11 +134,14 @@
       if (watching) return;
       watching = true;
       load(state.mode);
-      load('drive');
+      if(key==='09'){
+        load('drive');
+        load('look');
+        if(!reduced.matches) parts();
+      }
       load('locked');
-      load('look');
       load('check');
-      load('ready');
+      load(key==='12'?'standby':'ready');
     }
     const observer = new IntersectionObserver(entries => {
       if (entries.some(e=>e.isIntersecting)) { warm(); observer.disconnect(); }
@@ -115,11 +165,12 @@
       primary.setAttribute('aria-label',labels[mode][0]);
       primary.setAttribute('aria-disabled',String(mode === 'check'));
       if (mode === 'locked' && document.activeElement === stop) primary.focus({preventScroll:true});
-      stop.hidden = mode !== 'drive' && mode !== 'ready';
+      stop.hidden = !['drive','ready','standby'].includes(mode);
       if (!before && mode === spec.initial) return;
       warm();
       root.classList.add('is-loading');
-      load(mode).then(image => {
+      const entering = before==='look' && mode==='drive' && !reduced.matches;
+      Promise.all([load(mode), entering ? parts() : null]).then(([image,layers]) => {
         if (seq !== paint || !root.isConnected) return;
         root.classList.remove('is-loading');
         if (!image) {
@@ -130,9 +181,10 @@
         root.classList.remove('is-unavailable');
         const next = document.createElement('span');
         next.style.backgroundImage = 'url("'+image.src+'")';
-        const animate = (mode === 'drive' || mode === 'look' || mode === 'ready') && before;
+        const animate = before && !reduced.matches && ['look','ready','standby'].includes(mode);
         picture.append(next);
-        if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+        if (layers && layers.every(Boolean) && !reduced.matches) flyIn(next,layers,stop);
+        if (animate)
           next.animate([{opacity:0},{opacity:1}],{duration:180, easing:'ease-out'});
         clearTimeout(viewTimer);
         const clean = () => {
@@ -162,14 +214,15 @@
     root.addEventListener('pointerenter',warm);
     stop.addEventListener('click', e => {
       e.preventDefault();
-      if (state.mode === 'drive' || state.mode === 'ready') change(key,'locked');
+      if (['drive','ready','standby'].includes(state.mode)) change(key,'locked');
     });
     primary.addEventListener('click',e=>{
       e.preventDefault();
       if (root.classList.contains('is-unavailable')) { show(state.mode); return; }
       // A long hold can outlast the self-check. Its release must never end the session.
       if (e.detail && blockReleaseClick) { blockReleaseClick = false; return; }
-      if (state.mode === 'look') change(key,'drive');
+      if (state.mode === 'standby') change(key,'locked');
+      else if (state.mode === 'look') change(key,'drive');
       else if (state.mode === 'drive' || state.mode === 'ready') change(key,'look');
       else if (state.mode === 'locked' && !matchMedia('(prefers-reduced-motion: reduce)').matches)
         primary.animate([{opacity:.65},{opacity:1}],{duration:160});
