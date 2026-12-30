@@ -109,15 +109,21 @@ text-icon[icon="upwards-arrow"] { clip-path: polygon(47% 87%,47% 28%,27% 52%,21%
 [page-url="top-nav-(desktop)"] { letter-spacing: -.014em; }
 [page-url="top-nav-(desktop)"] h2 { letter-spacing: -.012em; }
 [page-url="top-nav-(desktop)"] text-icon { width: 1em; height: 1em; }
-.fullscreen-hint {
-  display: none;
-  width: fit-content; margin: .55em 0 0; padding: .15em 0;
-  border: 0; background: none; cursor: pointer;
-  font: 400 clamp(12px, .86rem, 18px)/1.4 var(--sans);
-  color: rgb(255 255 255 / .6);
-}
+.fullscreen-hint { display: none; }
 @media (min-width: 720px) and (hover: hover) and (pointer: fine) {
-  .fullscreen-hint:not([hidden]) { display: block; }
+  .portfolio-mark {
+    display: flex; align-self: start; align-items: center; gap: .5em; white-space: nowrap;
+  }
+  @media (orientation: landscape) {
+    .portfolio-mark { font-size: min(1.1rem, 1.125vw); }
+  }
+  .fullscreen-hint:not([hidden]) {
+    display: block; position: relative; margin: 0; padding: 0;
+    border: 0; background: none; cursor: pointer;
+    font: 400 clamp(10px, .9em, clamp(12px, .86rem, 18px))/1.1 var(--sans);
+    color: rgb(255 255 255 / .6); white-space: nowrap;
+  }
+  .fullscreen-hint::after { content: ''; position: absolute; inset: -6px -3px; }
   .fullscreen-hint:is(:hover, :focus-visible) { color: var(--ink); }
   .fullscreen-hint:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
 }
