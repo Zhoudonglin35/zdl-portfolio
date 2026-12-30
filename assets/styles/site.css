@@ -109,6 +109,18 @@ text-icon[icon="upwards-arrow"] { clip-path: polygon(47% 87%,47% 28%,27% 52%,21%
 [page-url="top-nav-(desktop)"] { letter-spacing: -.014em; }
 [page-url="top-nav-(desktop)"] h2 { letter-spacing: -.012em; }
 [page-url="top-nav-(desktop)"] text-icon { width: 1em; height: 1em; }
+.fullscreen-hint {
+  display: none;
+  width: fit-content; margin: .55em 0 0; padding: .15em 0;
+  border: 0; background: none; cursor: pointer;
+  font: 400 clamp(12px, .86rem, 18px)/1.4 var(--sans);
+  color: rgb(255 255 255 / .6);
+}
+@media (min-width: 720px) and (hover: hover) and (pointer: fine) {
+  .fullscreen-hint:not([hidden]) { display: block; }
+  .fullscreen-hint:is(:hover, :focus-visible) { color: var(--ink); }
+  .fullscreen-hint:focus-visible { outline: 1px solid currentColor; outline-offset: 3px; }
+}
 h1[uses="fit-text"] { font-weight: 400; top: calc(-.048em - .25rem); }
 
 /* Pandora uses the Cargo columns and gallery controls. Each image opens independently. */
@@ -122,22 +134,38 @@ h1[uses="fit-text"] { font-weight: 400; top: calc(-.048em - .25rem); }
   border-top: 1px dashed currentColor;
 }
 .ani-interview {
+  display: block; width: fit-content; max-width: 100%; margin-top: clamp(28px, 2.6rem, 48px);
+}
+.ani-interview:not(.has-note), .ani-interview .detail-label {
   position: relative; display: flex; align-items: center; justify-content: center; gap: .58em;
-  width: fit-content; max-width: 100%; min-height: 32px; margin-top: clamp(28px, 2.6rem, 48px);
+  width: fit-content; max-width: 100%; min-height: 32px;
   padding: .45em .95em; border: 1px solid rgb(255 255 255 / .4); border-radius: 999px;
   background: rgb(255 255 255 / .055); color: var(--ink);
   font: 500 clamp(13px, .95rem, 16px)/1.25 var(--sans); text-decoration: none; white-space: nowrap;
 }
 /* Keep the touch target larger than the visible outline. */
-.ani-interview::after {
+.ani-interview:not(.has-note)::after, .ani-interview .detail-label::after {
   content: ''; position: absolute; inset: 50% 0 auto; height: 44px; transform: translateY(-50%);
+}
+.ani-interview .project-note {
+  display: block; margin-top: .8em; color: rgb(255 255 255 / .6);
+  font: 400 clamp(12px, .82rem, 15px)/1.5 var(--sans);
+  text-wrap: pretty;
+}
+@media (orientation: portrait) {
+  .ani-interview.has-note { margin-bottom: 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fullscreen-hint, .project-note { transition: color .18s; }
+  .ani-interview .detail-label { transition: border-color .18s, background-color .18s; }
 }
 .ani-interview .detail-tip { width: 1.1em; height: 1.1em; flex: none; }
 .ani-interview:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 @media (hover:hover) and (pointer:fine) {
-  .ani-interview:hover { border-color: rgb(255 255 255 / .82); background: rgb(255 255 255 / .12); }
+  .ani-interview:not(.has-note):hover, .ani-interview:hover .detail-label { border-color: rgb(255 255 255 / .82); background: rgb(255 255 255 / .12); }
+  .ani-interview:hover .project-note { color: rgb(255 255 255 / .85); }
 }
-.ani-interview:active { background: rgb(255 255 255 / .18); }
+.ani-interview:not(.has-note):active, .ani-interview:active .detail-label { background: rgb(255 255 255 / .18); }
 .ani-art,.ani-art img { display: block; width: 100%; height: auto; }
 .ani-art { position: relative; aspect-ratio: 16 / 9; cursor: zoom-in; }
 .ani-case gallery-grid { align-items: start; }
